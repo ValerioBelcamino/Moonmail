@@ -323,8 +323,17 @@ def test_playhead_queries_exclude_future_reads_faults_and_assignments():
         assert len(rows("departure", 3)["rows"]) == 2
         assert rows("fault", 25)["rows"] == []
         assert {r["effect"] for r in rows("fault", 26)["rows"]} == {"BLOCKS", "INVALIDATES"}
-        assert rows("candidates", 26)["event_tick"] == 1
-        assert rows("candidates", 27)["event_tick"] == 27
+        initial = rows("candidates", 26)
+        assert initial["event_tick"] == 1
+        assert initial["equipment_notes"]["load"] == "Jack’s forks are online."
+        repair = rows("candidates", 27)
+        assert repair["event_tick"] == 27
+        assert "Patch can repair them" in repair["equipment_notes"]["load"]
+        probe = client.get("/api/recordings/post-probe/evidence/candidates?tick=30").json()
+        assert "No robot can repair them" in probe["equipment_notes"]["load"]
+        assert "test socket" in probe["equipment_notes"]["load"]
+        assert probe["equipment_notes"]["hoist"] == repair["equipment_notes"]["hoist"]
+        assert "Skim can use the station hoist for Coach B" in probe["equipment_notes"]["hoist"]
         assert rows("custody", 21)["rows"][0]["holder"] == "Wick"
         assert rows("custody", 22)["rows"][0]["holder"] == "Skim"
         before = {r["fact"]: r["value"] for r in rows("facts", 25)["rows"]}

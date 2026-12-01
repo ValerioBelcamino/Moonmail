@@ -63,13 +63,11 @@ def export(target):
         shutil.copyfile(path, output / path.name)
         episode = recording(episodes, name)
         graph = graph_copy(path)
-        notes = {
-            str(event["tick"]): equipment_notes(event["modelInput"])
-            for event in episode["events"]
-            if event.get("modelInput", {}).get("loading_equipment_by_required_cargo")
-        }
-        if notes:
-            graph["equipment_notes"] = notes
+        graph["equipment_notes"] = {}
+        for event in episode["events"]:
+            if event["kind"] == "read":
+                context = event["modelInput"]
+                graph["equipment_notes"][str(event["tick"])] = equipment_notes(context, context["operators"])
         for filename, data in (
             (f"{name}.json", episode),
             (f"{name}.graph.json", graph),

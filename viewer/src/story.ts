@@ -1007,7 +1007,9 @@ async function inspectStore() {
       action: row.operation,
       eligible_robots: row.candidates,
       missing_preconditions: row.unmet_at_read === "All guards met" ? "None" : row.unmet_at_read,
-      ...(typeof row.loading_equipment === "string" && { equipment: result.equipment_notes?.[String(row.operation)] ?? row.loading_equipment }),
+      ...((result.equipment_notes || typeof row.loading_equipment === "string") && {
+        equipment: result.equipment_notes?.[String(row.operation)] ?? row.loading_equipment ?? "—",
+      }),
     })) : result.rows;
     fillTable(table, rows);
   } catch (error) {

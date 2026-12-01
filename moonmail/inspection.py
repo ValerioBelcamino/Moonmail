@@ -53,12 +53,19 @@ def loading_route_summary(context, operation):
     return " ".join(dict.fromkeys(details))
 
 
-def equipment_notes(context):
-    return {
-        op: loading_route_summary(context, op) or raw
+def equipment_notes(context, operations=None):
+    """Explain selected actions using only the facts in this planning read."""
+    supplied = {
+        op: description
         for routes in context.get("loading_equipment_by_required_cargo", {}).values()
-        for op, raw in routes.items()
+        for op, description in routes.items()
     }
+    return {
+        op: note
+        for op in (supplied if operations is None else operations)
+        if (note := loading_route_summary(context, op) or supplied.get(op))
+    }
+
 
 LIFTS = """MATCH (r:Robot)-[:INSTANCE_OF]->(b)-[:HAS_SKILL]->(s:Skill)
       <-[:DOCKS_WITH]-(l:LoadingLift)-[:FEEDS]->(d:Station)

@@ -101,7 +101,7 @@ def inspect_store(path: Path, question: Question, tick: int | None = None):
             ]
         else:
             context = event["modelInput"]
-            notes = equipment_notes(context)
+            notes = equipment_notes(context, context["operators"])
             equipment = {
                 op: description
                 for routes in context.get("loading_equipment_by_required_cargo", {}).values()
