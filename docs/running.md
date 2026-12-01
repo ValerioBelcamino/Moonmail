@@ -13,6 +13,8 @@ The first launch downloads dependencies. Both launchers serve the built frontend
 
 ## Replay a model decision
 
+[Try the breakdown in your browser](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=fault) or [open it on a running local station](http://127.0.0.1:8041/?reel=post&at=fault). The two one-order recordings pause at the fork failure. Choose **Hex driver** or **Inspection probe** beside the graph to play from that moment with Patch’s selected tool. You can try the other path during recovery or after departure. The fork marker beneath the timeline returns to the choice. Each recording has its own graph, and both reuse the original signing action. Playback makes no LLM calls.
+
 1. **Quick guide** points to the controls one at a time. Click the highlighted button to use it. **Skip guide** or Escape dismisses the hints, and **Quick guide** restarts them at your current step. **Play** follows a recorded dispatch. **Next event** advances one decision and the timeline lets you revisit any step.
 2. **Robot bodies** shows a selected robot’s chassis, skills and equipment. Select Jack and compare the carriage before and after the collar slip. **Dispatch graph** returns to the plan.
 3. **Query graph** pauses the viewer. Choose a question and expand **Show Cypher and parameters**. World facts and action status come from the last graph commit at or before the playhead. Candidate rows come from the most recent planning read. Capabilities describe the chassis. The dispatch still checks the current equipment, job and preconditions. During a live run the backend can continue while you inspect an earlier step.
@@ -62,3 +64,5 @@ npm --prefix viewer run build
 For live frontend edits, leave the Python server running on port 8041. In a second terminal, run `npm --prefix viewer run dev` and open the URL printed by Vite. The development server forwards graph requests, the film and the slides to Python. Rebuild the viewer before starting the packaged station with your changes.
 
 The editable slides open offline with the arrow keys. With Chromium installed for Playwright, `uv run --script tools/export_presentation.py` rebuilds the PDF and the README preview. [Slide source](presentation.html) · [Playwright browser setup](https://playwright.dev/python/docs/browsers) · [Film sources](../tools/film_review/README.md)
+
+To reproduce the public replay after installing the viewer dependencies, run `uv run --locked python -m tools.export_replay runs/public-replay` with an empty output directory. Serve that directory with `python -m http.server 8042 --directory runs/public-replay`. Playback uses events read from the two bundled Relate files. The query inspector runs Cypher in a browser worker using Relate WebAssembly and a copy of the selected recording’s graph. You can also download the original `.rl` file from the inspector.

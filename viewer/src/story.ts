@@ -15,7 +15,11 @@ const put = (id: string, s: string) => {
 const project = el<HTMLDialogElement>("projector"),
   sources = el<HTMLDialogElement>("sources"),
   slider = el<HTMLInputElement>("time");
+const recovery = el<HTMLFieldSetElement>("recovery");
+const toolButtons = recovery.querySelectorAll<HTMLButtonElement>("button");
+let recoveryTick: number | undefined;
 const guide = stationWalkthrough();
+const replaySite = import.meta.env.MODE === "replay";
 let stage: Depot | FloorPlan;
 try {
   stage = new Depot(el("world"));
@@ -105,6 +109,10 @@ function bookmark() {
   slider.max = String(ep.frames.length - 1);
   const pin = el("pins");
   pin.replaceChildren();
+  const breakdownPin = el("breakdown-pin");
+  breakdownPin.hidden = streaming || recoveryTick === undefined;
+  if (recoveryTick !== undefined)
+    breakdownPin.style.left = (100 * recoveryTick / (ep.frames.length - 1)) + "%";
   if (streaming) return;
   for (const e of beats(ep).filter(review)) {
     const p = document.createElement("i");
@@ -155,6 +163,7 @@ function explain(e: DepotEvent, event: DepotEvent) {
     count = event.planGraph?.nodes.length ?? 0,
     frame = data.frames[Math.floor(t)];
   const obstacle = deliveryObstacle(data, event, frame);
+  const signing = event.planGraph?.nodes.find(n => n.op === "manifest" && n.state === "pending");
   const previousFault = history.filter((x) => x.issues?.length).at(-1);
   const holdings = frame.cargoByBag;
   const total = yard?.orders.length ?? 1;
@@ -318,6 +327,12 @@ function explain(e: DepotEvent, event: DepotEvent) {
           added +
           " new actions · Revision " +
           rev;
+    if (recoveryTick !== undefined && signing && event.retained?.includes(signing.op)) {
+      reason = event.new?.includes("hoist")
+        ? "The accepted plan uses the station hoist. The courier can load the bag while " + signing.actor + " signs."
+        : "Patch’s hex driver fits the collar. Loading waits for the repair, while " + signing.actor + " can sign.";
+      detail = signing.actor + " keeps the signing job. Both revisions include the same action (" + signing.uid + ").";
+    }
   } else if (fault || rejected) {
     const probeMismatch = data.scenario.service_kit === "probe" && data.layout.starts.Patch &&
       event.feedback?.counterexample.includes("repair has no eligible body");
@@ -352,6 +367,10 @@ function explain(e: DepotEvent, event: DepotEvent) {
     if (kind === "violation" && obstacle) {
       title = obstacle.title;
       reason = obstacle.reason;
+    }
+    if (kind === "fork fault" && recoveryTick !== undefined && signing) {
+      reason = "Jack was assigned to load the mailbag and sign its slip. Patch, the mechanic, brought a different tool in each recording.";
+      detail = "Loading is blocked. Departure waits. " + signing.actor + " can still sign with the scanner (" + signing.uid + ").";
     }
   } else if (kind === "observation" && event.observation) {
     graphTitle = "Current plan still valid";
@@ -560,6 +579,7 @@ function spotlight(event: DepotEvent, progress: number) {
 function seek(n: number) {
   if (!ep?.frames.length) return;
   t = Math.min(Math.max(n, 0), ep.frames.length - 1);
+  recovery.hidden = streaming || recoveryTick === undefined || t < recoveryTick;
   slider.value = String(t);
   put("tick", "Step " + Math.floor(t));
   const history = ep.events.filter((e) => e.tick <= t);
@@ -596,6 +616,11 @@ function seek(n: number) {
 function install(data: Episode, file: string) {
   ep = data;
   asset = file;
+  recoveryTick = file === "post" || file === "post-probe"
+    ? data.events.find(event => event.kind === "fork fault")?.tick
+    : undefined;
+  for (const button of toolButtons)
+    button.setAttribute("aria-pressed", String(button.value === file));
   key = "";
   cue = undefined;
   t = 0;
@@ -695,24 +720,28 @@ async function presentSetup(data: Episode, show: () => void) {
     }
   } else show();
 }
-async function openReplay(source: "reel" | "run", id: string, at: string | null = null) {
+async function openReplay(source: "reel" | "run", id: string, at: string | null = null, autoplay = false) {
   const token = cancel();
   try {
-    const base = source === "run" ? "/api/episodes/" : "/api/recordings/";
-    const r = await fetch(base + encodeURIComponent(id), {
-      signal: token.signal,
-      cache: "no-cache",
-    });
-    if (!r.ok) throw Error(source === "run"
-      ? "This run could not be opened on this station. Choose a recording or start a new run in Run options."
-      : "The recorded episode could not be opened.");
-    const data = await r.json();
+    let data = source === "reel" && id === asset ? ep : undefined;
+    if (!data) {
+      const base = source === "run" ? "/api/episodes/" : "/api/recordings/";
+      const url = replaySite ? "./episodes/" + encodeURIComponent(id) + ".json" : base + encodeURIComponent(id);
+      const response = await fetch(url, { signal: token.signal, cache: "no-cache" });
+      if (!response.ok) throw Error(source === "run"
+        ? "This run could not be opened on this station. Choose a recording or start a new run in Run options."
+        : "The recorded episode could not be opened.");
+      data = await response.json() as Episode;
+    }
     if (active !== token) return;
     const show = () => {
       if (token !== active) return;
-      install(data, source === "reel" ? id : "");
+      if (ep !== data) install(data, source === "reel" ? id : "");
+      hold = 0;
+      lastStop = -1;
+      if (autoplay && bodyView) graphView(false);
       seek(jump(at));
-      play(false);
+      play(autoplay);
     };
     await presentSetup(data, show);
     if (token !== active) return;
@@ -730,6 +759,17 @@ async function openReplay(source: "reel" | "run", id: string, at: string | null 
     }
   }
 }
+for (const button of toolButtons) {
+  button.onclick = () => {
+    touring = false;
+    guide.finish();
+    void openReplay("reel", button.value, "fault", true);
+  };
+}
+el("breakdown-pin").onclick = () => {
+  touring = false;
+  void openReplay("reel", asset, "fault");
+};
 type Packet =
   | ({ type: "init" } & Episode)
   | { type: "thinking"; tick: number }
@@ -744,6 +784,8 @@ async function live() {
     setup = el<HTMLSelectElement>("station").value;
   project.close();
   streaming = true;
+  recovery.hidden = true;
+  bookmark();
   header();
   put("status", "Opening a new Relate store…");
   let initialized = false,
@@ -836,6 +878,7 @@ async function live() {
       play(false);
       put("status", (e as Error).message);
       if (initialized) put("source", "Live interrupted");
+      else if (ep) { bookmark(); seek(t); }
     }
   }
 }
@@ -857,7 +900,8 @@ el("play").onclick = () => {
     seek(0);
     lastStop = -1;
   }
-  touring = asset === "post";
+  if (!replaySite && asset === "post" && (recoveryTick === undefined || t < recoveryTick))
+    touring = true;
   holdHere();
   play(true);
 };
@@ -903,6 +947,34 @@ function fillTable(table: HTMLTableElement, records: Record<string, unknown>[]) 
 function graphEndpoint() {
   return asset ? "/api/recordings/" + asset : "/api/episodes/" + ep!.id;
 }
+type GraphRequest = { question: string } | { statement: string };
+type GraphRows = { rows: Record<string, unknown>[]; truncated?: boolean };
+type EvidenceRows = GraphRows & { database: string; query: string; bindings: Record<string, number>; event_tick: number | null };
+async function readGraph<Result extends GraphRows>(request: GraphRequest, tick: number): Promise<Result> {
+  if (replaySite) {
+    const worker = new Worker(new URL("./replay-worker.js", document.baseURI), { type: "module" });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      return await new Promise<Result>((resolve, reject) => {
+        timer = setTimeout(() => reject(Error("The graph took too long to answer. Try a more specific query.")), 30000);
+        worker.onmessage = ({ data }) => data.error ? reject(Error(data.error)) : resolve(data);
+        worker.onerror = () => reject(Error("The browser could not open the Relate graph."));
+        worker.postMessage({ ...request, reel: asset, tick });
+      });
+    } finally {
+      clearTimeout(timer);
+      worker.terminate();
+    }
+  }
+  const base = graphEndpoint();
+  const response = "question" in request
+    ? await fetch(base + "/evidence/" + request.question + "?tick=" + tick, { cache: "no-store" })
+    : await fetch(base + "/query", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ statement: request.statement, tick }) });
+  const result = await response.json();
+  if (!response.ok) throw Error(typeof result.detail === "string" ? result.detail : "The graph could not be read.");
+  return result;
+}
 let queryRequest = 0;
 let customRequest = 0;
 el("cypher-run").onclick = async () => {
@@ -912,13 +984,8 @@ el("cypher-run").onclick = async () => {
   table.replaceChildren();
   put("cypher-status", "Reading the completed file…");
   try {
-    const response = await fetch(graphEndpoint() + "/query", {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({statement: el<HTMLTextAreaElement>("cypher-text").value, tick: Math.floor(t)}),
-    });
-    const result = await response.json();
+    const result = await readGraph<GraphRows>({ statement: el<HTMLTextAreaElement>("cypher-text").value }, Math.floor(t));
     if (request !== customRequest) return;
-    if (!response.ok) throw Error(typeof result.detail === "string" ? result.detail : "The query could not be executed.");
     fillTable(table, result.rows);
     put("cypher-status", result.truncated ? "Showing the first 100 rows." : result.rows.length + (result.rows.length === 1 ? " row." : " rows."));
   } catch (error) {
@@ -930,23 +997,20 @@ async function inspectStore() {
   if (!ep) return;
   const tick = Math.floor(t);
   put("inspect-step", "Paused at step " + tick);
-  const base = graphEndpoint();
   const table = el<HTMLTableElement>("store-rows");
   table.replaceChildren();
   put("store-query", "");
   put("store-status", "Reading the Relate database…");
   try {
     const question = el<HTMLSelectElement>("store-question").value;
-    const response = await fetch(base + "/evidence/" + question + "?tick=" + tick, { cache: "no-store" });
-    if (!response.ok) throw Error("The database could not be read.");
-    const result: {database: string; query: string; bindings: Record<string,number>; event_tick: number | null; rows: Record<string, string | number>[]} = await response.json();
+    const result = await readGraph<EvidenceRows>({ question }, tick);
     if (request !== queryRequest) return;
     put("store-query", result.query + (Object.keys(result.bindings).length ? "\n\nParameters  " + JSON.stringify(result.bindings) : ""));
     const at = result.event_tick == null ? "" : " · " + (question === "candidates" ? "planning read" : "graph commit") + " at step " + result.event_tick;
     put("store-status", result.rows.length ? result.rows.length + (result.rows.length === 1 ? " row" : " rows") + " from " + result.database + at : "No matching rows by step " + tick + ".");
     fillTable(table, result.rows);
-  } catch {
-    if (request === queryRequest) put("store-status", "The saved database could not be read.");
+  } catch (error) {
+    if (request === queryRequest) put("store-status", (error as Error).message);
   }
 }
 el("store-question").onchange = () => void inspectStore();
@@ -985,9 +1049,15 @@ el("proof").onclick = () => {
   put("cypher-status", "");
   el("cypher-rows").replaceChildren();
   const selected = cue;
+  const inspectionContext = el("inspection-context");
+  const comparison = recoveryTick !== undefined && t >= recoveryTick;
+  const rejectedRepair = comparison && selected?.kind === "rejected";
+  const acceptedRecovery = comparison && selected?.kind === "decision" && selected.planGraph?.revision === 2;
+  inspectionContext.hidden = !(rejectedRepair || acceptedRecovery || (comparison && selected?.kind === "fork fault"));
+  inspectionContext.textContent = el(rejectedRepair ? "narration" : "witness").textContent;
   const heldAfterFault = selected?.kind === "hold" &&
     ep?.events.some(e => e.seq < selected.seq && e.issues?.length);
-  el<HTMLSelectElement>("store-question").value = bodyView ? "bodies" : selected?.kind === "delivered"
+  el<HTMLSelectElement>("store-question").value = bodyView ? "bodies" : rejectedRepair ? "tools" : acceptedRecovery ? "actions" : selected?.kind === "delivered"
     ? "departure"
     : selected?.issues?.length || selected?.kind === "fork fault" || heldAfterFault
       ? "fault"
@@ -1093,8 +1163,9 @@ function animate(ms: number) {
       if (cue) {
         const fraction = 1 - hold / dwell(cue);
         if (cue.kind === "fork fault") {
-          const snapped =
-            fraction < 0.03
+          const approachingChoice = cue.tick === recoveryTick && t < cue.tick + 0.6;
+          const snapped = approachingChoice ? Math.min(0.6, fraction * 3.6)
+            : fraction < 0.03
               ? 0
               : fraction < 0.065
                 ? 0.18
@@ -1102,6 +1173,10 @@ function animate(ms: number) {
                   ? 0.37
                   : 0.6;
           if (t < cue.tick + snapped) seek(cue.tick + snapped);
+          if (approachingChoice && snapped >= 0.6) {
+            hold = 0;
+            play(false);
+          }
         }
         if (
           cue.kind === "read" &&
@@ -1139,6 +1214,15 @@ function animate(ms: number) {
 }
 async function start() {
   const run = parameters.get("run"), reel = parameters.get("reel");
+  if (replaySite) {
+    el("guide-open").hidden = true;
+    el("options").hidden = true;
+    const fullStation = el<HTMLAnchorElement>("narrated");
+    fullStation.href = "https://github.com/ValerioBelcamino/Moonmail#run-it";
+    fullStation.textContent = "Run the full station";
+    await openReplay("reel", reel === "post-probe" ? reel : "post", parameters.get("at") ?? "fault");
+    return;
+  }
   if (run !== null) await openReplay("run", run, parameters.get("at"));
   else {
     const name = reel === "yard" ? "yard" : reel === "post-probe" || reel === "probe" ? "post-probe" : "post";

@@ -165,8 +165,10 @@ export function planDrawing(e: DepotEvent) {
   for (const n of graph.nodes) {
     const [x, y] = locations.get(n.uid)!,
       added = graph.revision > 1 && e.new?.includes(n.op);
+    const kept = n.state === "pending" && (e.retained?.includes(n.op) ||
+      (failed && n.op === "manifest"));
     const g = svg("g", {
-      class: "g-node " + n.state + (added ? " added" : ""),
+      class: "g-node " + n.state + (added ? " added" : "") + (kept ? " kept" : ""),
       "data-op": n.op,
       "data-uid": n.uid,
       "data-state": n.state,
@@ -201,7 +203,7 @@ export function planDrawing(e: DepotEvent) {
             ? "Repair fork"
             : n.label,
       ),
-      label(x - 40, y + 13, n.actor, "who"),
+      label(x - 40, y + 13, kept ? n.actor + (failed ? " · ready" : " · kept") : n.actor, "who"),
     );
     const title = svg("title");
     title.textContent = n.uid + " · " + n.actor + " · " + n.state;

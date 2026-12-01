@@ -37,8 +37,7 @@ WHERE c.tick <= $tick
 OPTIONAL MATCH (a)-[:FOR_ORDER]->(:Order)-[:REQUESTS]->(p:Parcel)
 RETURN c.tick AS step, coalesce(p.id, 'Bag 47') AS parcel, h.id AS holder
 ORDER BY step DESC, parcel""",
-    "tools": """MATCH (r:Robot)-[:MOUNTS]->(tool)
-RETURN r.id AS robot, tool.id AS mounted ORDER BY robot""",
+    "tools": MOUNTS,
     "fault": """MATCH (e:Event)-[impact]->(a:Action)
 WHERE e.tick <= $tick AND type(impact) IN ['INVALIDATES', 'BLOCKS']
 RETURN e.tick AS tick, type(impact) AS effect, a.uid AS action

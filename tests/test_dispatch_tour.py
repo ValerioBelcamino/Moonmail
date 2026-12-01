@@ -11,8 +11,28 @@ from moonmail import server
 from moonmail.depot import Scenario
 from moonmail.episode import episode_steps, run_episode
 from moonmail.mail_store import READY
-from moonmail.recordings import recording
+from moonmail.recordings import events_from_store, fleet_graph, recording
 from moonmail.yard import YardRun, seed_yard, yard_layout
+from tools.export_replay import graph_copy
+
+
+@pytest.mark.parametrize("name", ["post", "post-probe"])
+def test_public_replay_preserves_the_graph_behind_each_tool_choice(name):
+    path = Path(__file__).resolve().parents[1] / "viewer/public/episodes" / f"{name}.rl"
+    seed = graph_copy(path)
+    shared = """MATCH (:PlanRevision {rev:1})-[:INCLUDES]->(a:Action)<-[:INCLUDES]-(:PlanRevision {rev:2})
+                MATCH (a)-[:ASSIGNED_TO]->(r:Robot) RETURN a.uid AS job, r.id AS actor ORDER BY job"""
+    with relate.connect(str(path), read_only=True) as original, relate.connect(":memory:") as copy:
+        copy.execute(seed["create"], seed["params"])
+        assert events_from_store(copy) == events_from_store(original)
+        assert fleet_graph(copy) == fleet_graph(original)
+        assignments = copy.execute(shared).fetchall()
+        assert assignments == original.execute(shared).fetchall()
+        assert {"job": "1/manifest", "actor": "Jack"} in assignments
+        assert copy.execute(seed["questions"]["fault"], {"tick": 25}).fetchall() == []
+        assert copy.execute(seed["questions"]["fault"], {"tick": 26}).fetchall() == original.execute(
+            seed["questions"]["fault"], {"tick": 26}
+        ).fetchall()
 
 
 def test_film_revalidates_and_supports_player_range_requests(tmp_path, monkeypatch):

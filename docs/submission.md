@@ -16,6 +16,8 @@ Across 20 checkpoints, the same model produced 52 correct first drafts in 68 tri
 
 ## Try it
 
+Open the public replay at Jack’s breakdown. Choose Patch’s tool to compare the recorded recoveries. The graph shows why the driver enables a repair, why the probe leads to the station hoist, and why Jack keeps the signing job. **Query graph** runs Cypher in your browser. [Try the breakdown](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=fault)
+
 From the downloaded project, `docker compose up --build` or `uv run --locked -m moonmail` starts the browser station at `http://127.0.0.1:8041/`. **Play** replays recorded decisions. **Quick guide** points to the controls as you use them. **Robot bodies** traces chassis, tools and skills. In **Run options → New run → Custom fleet**, you can change the active orders and the number of robots of each type, then watch a fresh simulation beside its action graph. The local planner needs no key. You can also connect your own Azure OpenAI deployment for fresh LLM proposals. **Query graph** pauses at a selected step and queries the evidence available then. The three bundled runs and each new experiment have their own persistent Relate file.
 
 ## What we built with

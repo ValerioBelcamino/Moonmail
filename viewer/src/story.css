@@ -200,6 +200,19 @@ button:disabled {
   height: 3px;
   background: #bfa579;
 }
+#breakdown-pin {
+  position: absolute;
+  top: calc(50% + 6px);
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 20px;
+  color: var(--gold);
+  background: #19313a;
+  border: 1px solid #85775e;
+  border-radius: 6px;
+}
 #tick {
   font-size: 10px;
   color: #ced8d2;
@@ -628,6 +641,36 @@ figcaption {
   line-height: 1.43;
   color: #e0ded1;
 }
+#recovery {
+  order: 1;
+  margin: 12px 0 0;
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  min-width: 0;
+}
+#recovery legend {
+  padding: 0 9px 0 0;
+  color: var(--paper);
+  font: 600 14px/1.35 var(--sans);
+}
+.recovery-options { display: flex; flex-wrap: wrap; gap: 7px; }
+.recovery-options button {
+  padding: 7px 12px;
+  color: var(--paper);
+  background: #19323b;
+  border: 1px solid #718988;
+  border-radius: 6px;
+  font: 600 14px/1.35 var(--sans);
+}
+.recovery-options button[aria-pressed=true] {
+  border-color: var(--gold);
+  color: #ffdb9f;
+  background: #39372c;
+}
+.recovery-options button:hover { border-color: var(--paper); }
+.g-node.kept .plate { stroke: var(--mint); stroke-width: 2; }
+.g-node.kept .who { fill: var(--mint); }
 .edge-label,
 .lane-id {
   fill: #b9cbca;
@@ -716,6 +759,7 @@ footer {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 51px auto auto;
   }
+  #recovery { order: 0; margin: 6px 0 10px; }
   header {
     gap: 9px;
     padding: 0 12px;
@@ -1151,6 +1195,7 @@ footer {
   font: 14px var(--sans);
 }
 #store-status { margin: .7rem 0; color: var(--mint); }
+#inspection-context { margin: 0 0 .75rem; color: var(--paper); }
 .store-table { overflow-x: auto; }
 .store-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .store-table th, .store-table td { padding: .35rem .5rem; border-bottom: 1px solid var(--rule); text-align: left; }

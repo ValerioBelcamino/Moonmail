@@ -12,6 +12,7 @@
     "three": "^0.180.0"
   },
   "devDependencies": {
+    "@relate/relate-wasm": "1.0.2",
     "@types/three": "^0.180.0",
     "typescript": "~5.9.3",
     "vite": "^7.1.0"
