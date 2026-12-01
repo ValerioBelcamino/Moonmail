@@ -13,11 +13,13 @@ ADDRESSES = """MATCH (o:Order)-[:REQUESTS]->(p:Parcel)-[:ADDRESSED_TO]->(route:R
        <-[:SERVES]-(coach:Station)<-[:DELIVER_TO]-(o),(w:Waybill)-[:COVERS]->(p),
        (o)-[:ON_TRAIN]->(t:Train)-[:HAS_COACH]->(coach)
        RETURN o.id AS order,p.id AS bag,route.id AS route,coach.id AS coach,w.id AS bill ORDER BY bag"""
-CARGO = """MATCH (o:Order)-[:REQUESTS]->(p:Parcel)-[:HELD_BY]->(h),(w:Waybill)-[:COVERS]->(p),
+CARGO = """MATCH (o:Order)-[:REQUESTS]->(p:Parcel),(w:Waybill)-[:COVERS]->(p),
        (o)-[:DELIVER_TO]->(c),(o)-[:VIA]->(g)
+       OPTIONAL MATCH (p)-[:HELD_BY]->(h)
+       OPTIONAL MATCH (p)-[:ADDRESSED_TO]->(route:Route)
        OPTIONAL MATCH (o)-[:LOADS_WITH]->(t:Tool)<-[:MOUNTS]-(:Robot)
-       RETURN o.id AS id,p.stage AS stage,p.cm AS cm,h.id AS holder,w.status AS manifest,
-       c.id AS coach,g.open AS open,g.cm AS opening,t.id AS tool,t.online AS online ORDER BY id"""
+       RETURN o.id AS id,p.stage AS stage,p.cm AS cm,collect(h.id) AS holders,w.status AS manifest,
+       c.id AS coach,route.id AS address,g.open AS open,g.cm AS opening,t.id AS tool,t.online AS online ORDER BY id"""
 CAPABILITIES = """MATCH (r:Robot)-[:SERVICES]->(o:Order),(r)-[:INSTANCE_OF]->(b)-[:HAS_SKILL]->(s),
        (o)-[:REQUESTS]->(p:Parcel)-[:USES]->(tray:Tray),(o)-[:AT_SHELF]->(shelf),(o)-[:DELIVER_TO]->(coach)
        RETURN o.id AS bag,r.id AS actor,s.id AS skill,b.reach AS reach,b.cm AS height,b.deck AS deck,
@@ -44,7 +46,7 @@ YARD_BAYS = [
 
 def yard_layout(scenario):
     fleet = scenario.fleet or YardFleet(mechanics=int(scenario.service_kit != "off"))
-    return build_yard(
+    scene = build_yard(
         scenario.seed,
         scenario.service_kit,
         YARD_BAYS[: fleet.orders],
@@ -53,6 +55,11 @@ def yard_layout(scenario):
         fleet.forklifts,
         fleet.mechanics,
     )
+    # The single-bag summary follows the same first order as Frame.holder.
+    first_order = scene["yard"]["orders"][0]
+    scene["desk"] = first_order["desk"]
+    scene["destination"] = first_order["coach"]
+    return scene
 
 
 def build_yard(seed, service_kit, bays, pickers, couriers, forklifts, mechanic_count):
@@ -238,9 +245,16 @@ def contracts_for(orders):
     return result
 
 
-def read_yard_world(db, scene, orders, positions, contracts):
+def read_yard_world(db, scene, orders, contracts, moving_holders=None):
     data = {r["id"]: r for r in db.execute(CARGO).fetchall()}
-    custody = {k: r["holder"] for k, r in data.items()}
+    custody = {
+        bag: row["holders"][0] if len(row["holders"]) == 1 else "unknown"
+        for bag, row in data.items()
+    }
+    positions = {
+        r["id"]: (r["x"], r["z"])
+        for r in db.execute("MATCH (r:Robot) RETURN r.id AS id,r.x AS x,r.z AS z").fetchall()
+    }
     interfaces = db.execute(REPAIR).fetchall()
     connected = {(r["bag"], r["actor"]) for r in db.execute(LIFTS).fetchall()}
     matched = {r["order"]: r for r in db.execute(ADDRESSES).fetchall()}
@@ -251,14 +265,6 @@ def read_yard_world(db, scene, orders, positions, contracts):
     options = {op: {} for op in contracts}
     options["depart"] = {"Signal box": 0}
     candidates = db.execute(CAPABILITIES).fetchall()
-    carrying = {
-        r["bag"]
-        for r in db.execute(
-            """MATCH (a:Action {status:'running'})-[:FOR_ORDER]->(o:Order)
-           RETURN o.id AS bag,a.op AS op"""
-        ).fetchall()
-        if r["op"].split("/")[-1] in {"collect", "stage", "cross", "load", "hoist"}
-    }
 
     for bag, r in data.items():
         o = orders[bag]
@@ -268,7 +274,7 @@ def read_yard_world(db, scene, orders, positions, contracts):
             and max(x["height"], x["deck"] + r["cm"]) <= r["opening"]
             for x in candidates
         )
-        stage, owner = r["stage"], r["holder"]
+        stage, owner = r["stage"], custody[bag]
         owners = {
             "shelf": "Shelf " + bag,
             "picked": o["picker"],
@@ -276,12 +282,17 @@ def read_yard_world(db, scene, orders, positions, contracts):
             "platform": o["courier"],
             "aboard": r["coach"],
         }
-        on_platform = (
-            stage != "platform" or positions.get(owner, (-1, 0))[0] > scene["wall"]
-        )
-        consistent = owners.get(stage) == owner and on_platform
+        consistent = owners.get(stage) == owner
+        if stage in {"staged", "platform"}:
+            position = positions.get(owner)
+            consistent = consistent and position is not None and (
+                position[0] < scene["wall"] if stage == "staged" else position[0] > scene["wall"]
+            )
+        # A validated wave can be between handoffs when another job finishes.
+        # A planning or pre-motion read always checks the committed phase.
+        in_motion = moving_holders is not None and moving_holders.get(bag) == owner
         vals = {
-            "cargo": stage if bag in carrying or consistent else "custody mismatch",
+            "cargo": stage if len(r["holders"]) == 1 and (consistent or in_motion) else "custody mismatch",
             "manifest": r["manifest"],
             "forks": fork_state(r["tool"], r["online"]),
             "hatch": "open" if r["open"] else "closed",
@@ -352,9 +363,9 @@ def read_yard_world(db, scene, orders, positions, contracts):
         + " to the addressed coaches and sign every waybill before releasing one train.",
         {
             bag: {
-                "holder": row["holder"],
+                "holder": custody[bag],
                 "coach": row["coach"],
-                "address": matched.get(bag, {}).get("route", "unresolved"),
+                "address": row["address"] or "unresolved",
                 "waybill": row["manifest"],
             }
             for bag, row in data.items()
@@ -378,13 +389,12 @@ class YardRun(MailRun):
     def __init__(self, db, scene, controller, env_file):
         self.orders = {o["id"]: o for o in scene["yard"]["orders"]}
         self.contracts = contracts_for(self.orders)
-        self.last_wave = []
         self.custody = {}
         super().__init__(db, scene, controller, env_file)
 
-    def read_world(self):
+    def read_world(self, moving_holders=None):
         world = read_yard_world(
-            self.db, self.scene, self.orders, self.positions, self.contracts
+            self.db, self.scene, self.orders, self.contracts, moving_holders
         )
         self.custody = world.bag_holders
         return world
@@ -421,7 +431,12 @@ class YardRun(MailRun):
                 self.db.execute(
                     "MATCH (:Station)-[r:SERVES]->(:Route {id:'Northport'}) DELETE r"
                 )
-            return self.check("A junction prerequisite changed")
+            title = {
+                "forks": "Jack’s fork carriage goes offline",
+                "hatch": "The service hatch for Bag 47 closes",
+                "address": "The coach loses its Northport route",
+            }[kind]
+            return self.check(title, observed_fact="forks" if kind == "forks" else f"47/{kind}")
 
     def journey(self, row, actor, reserved):
         j = Journey(row, actor)
@@ -583,16 +598,20 @@ class YardRun(MailRun):
                     if i in j.transfers:
                         bag = j.row["op"].split("/")[0]
                         new = j.transfers[i]
-                        self.db.execute(
-                            """MATCH (:Order {id:$bag})-[:REQUESTS]->(p)-[r:HELD_BY]->(old),(n {id:$new}),(a:Action {uid:$uid})
-                        DELETE r CREATE (p)-[:HELD_BY]->(n),(a)-[:TRANSFERRED]->(c:CustodyChange {tick:$tick})-[:FROM]->(old),(c)-[:TO]->(n)""",
+                        moved = self.db.execute(
+                            """MATCH (:Order {id:$bag})-[:REQUESTS]->(p)-[r:HELD_BY]->(old {id:$old}),(n {id:$new}),(a:Action {uid:$uid})
+                        DELETE r CREATE (p)-[:HELD_BY]->(n),(a)-[:TRANSFERRED]->(c:CustodyChange {tick:$tick})-[:FROM]->(old),(c)-[:TO]->(n)
+                        RETURN n.id AS holder""",
                             {
                                 "bag": bag,
+                                "old": self.custody[bag],
                                 "new": new,
                                 "uid": j.row["uid"],
                                 "tick": len(self.frames),
                             },
-                        )
+                        ).fetchall()
+                        if moved != [{"holder": new}]:
+                            raise RuntimeError(f"Bag {bag} transfer lost its unique holder")
                         self.custody[bag] = new
                     if i == j.duration:
                         finished.append(j)
@@ -634,7 +653,12 @@ class YardRun(MailRun):
                                 "zone": "Sorting" if x < 12 else "Platform",
                             },
                         )
-                    self.world = self.read_world()
+                    moving = {}
+                    for job in jobs:
+                        bag, _, op = job.row["op"].partition("/")
+                        if i < job.duration and op in {"cross", "load", "hoist"}:
+                            moving[bag] = self.custody[bag]
+                    self.world = self.read_world(moving)
                 self.frame()
                 if finished:
                     done = [j.row["uid"] for j in finished]

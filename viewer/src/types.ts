@@ -1,9 +1,9 @@
 export type Cell = [number, number];
-export type Robot = "Wick" | "Skim" | "Jack" | "Patch";
-type Fleet = Record<"Wick" | "Skim" | "Jack", Cell> & { Patch?: Cell };
+export type RobotModel = "Wick" | "Skim" | "Jack" | "Patch";
+type RobotPositions = Partial<Record<string, Cell>>;
 export interface Motion {
   kind: string;
-  actor: Robot;
+  actor: string;
   from: string;
   to: string;
   start: number;
@@ -26,22 +26,28 @@ export interface YardOrder {
   door: Cell;
   lift: Cell;
 }
-export interface Layout {
-  yard?: { orders: YardOrder[]; bodies: Record<string, Robot> };
+interface BaseLayout {
   width: number;
   depth: number;
   wall: number;
   gates: Record<string, Cell>;
-  shelf: Cell;
-  socket: Cell;
+  obstacles: Cell[];
+  starts: RobotPositions;
   lift?: Cell;
   baggage?: Cell;
   desk?: Cell;
   destination?: string;
-  obstacles: Cell[];
-  berths: Cell[][];
-  starts: Fleet;
 }
+export interface StationLayout extends BaseLayout {
+  yard?: never;
+  shelf: Cell;
+  socket: Cell;
+  berths: Cell[][];
+}
+interface YardLayout extends BaseLayout {
+  yard: { orders: YardOrder[]; bodies: Record<string, RobotModel> };
+}
+export type Layout = StationLayout | YardLayout;
 export interface Scenario {
   mission?: "mail" | "yard";
   mail_fault?: "forks" | "hatch" | "address" | null;
@@ -61,7 +67,7 @@ export interface FleetGraph {
 }
 export interface Frame {
   tick: number;
-  robots: Fleet;
+  robots: RobotPositions;
   cargoByBag?: Record<
     string,
     { holder: string; stage: string; manifest: string }
@@ -72,10 +78,6 @@ export interface Frame {
   signal?: string;
   manifest?: string;
   motion?: Motion;
-}
-export interface Fact {
-  entity: string;
-  fact: string;
 }
 export interface PlanGraph {
   revision: number;
@@ -110,6 +112,7 @@ export interface DispatchInput {
   >;
 }
 export interface DepotEvent {
+  observation?: { fact: string; before: string; after: string };
   modelInput?: DispatchInput;
   targetRevision?: number;
   bindings?: Record<string, string>;
@@ -127,16 +130,9 @@ export interface DepotEvent {
   tick: number;
   kind: string;
   title: string;
-  actors: Robot[];
+  actors: string[];
   reason?: string;
-  facts?: Fact[];
   motion?: Motion;
-  choices?: {
-    crew: Robot[];
-    ticks: number;
-    via?: string;
-    repair?: { actor: Robot; patient: Robot; instrument: string };
-  }[];
   service_interfaces?: {
     robot: string;
     instrument: string;
@@ -156,13 +152,6 @@ export interface Episode {
   layout: Layout;
   fleetGraph: FleetGraph;
   outcome: string;
-  checkpoint?: { tick: number; holder: string } | null;
-  branch?: {
-    source: string;
-    tick: number;
-    sourceController: string;
-    liftContext: boolean;
-  };
   frames: Frame[];
   events: DepotEvent[];
 }

@@ -154,6 +154,33 @@ function worldDrawing(e: DepotEvent, ep: Episode, f: Frame) {
     }
     return g;
   }
+  if (ctx && wide) {
+    g.setAttribute("viewBox", `0 0 524 ${wide.orders.length * 72}`);
+    g.setAttribute("aria-label", "Eligible robots for each bag at this graph read");
+    const jobs = [
+      ["collect", "Pick from shelf"],
+      ["cross", "Cross hatch"],
+      ["load", "Forklift load"],
+      ["hoist", "Station lift"],
+    ];
+    for (const [i, order] of wide.orders.entries()) {
+      const y = 5 + i * 72;
+      const eligible = (op: string) =>
+        Object.keys(ctx.operators[order.id + "/" + op]?.eligible_and_approach ?? {}).sort();
+      g.append(
+        text(6, y + 11, "Bag " + order.id, "lane-id"),
+        text(137, y + 11, "Sign waybill · " + (eligible("manifest").join(", ") || "None eligible"), "edge-label"),
+      );
+      for (const [column, [op, label]] of jobs.entries()) {
+        const id = order.id + "/" + op;
+        const names = eligible(op);
+        const required = op === "collect" || op === "cross";
+        box(g, 6 + column * 130, y + 17, 122, names.join(", ") || "None eligible", label,
+          names.length ? "done" : required ? "stale" : "", id);
+      }
+    }
+    return g;
+  }
   if (ctx && !wide) {
     const choices = (op: string) =>
       Object.keys(ctx.operators[op]?.eligible_and_approach ?? {}).join(", ") ||
@@ -201,8 +228,7 @@ function worldDrawing(e: DepotEvent, ep: Episode, f: Frame) {
   if (wide) {
     for (const [i, o] of wide.orders.entries()) {
       const y = 8 + i * 63;
-      const row = rows.find((r) => r.order === o.id),
-        order = ctx?.orders?.[o.id];
+      const row = rows.find((r) => r.order === o.id);
       line(g, `M140 ${y + 20} H194 M331 ${y + 20} H383`, "done");
       box(
         g,
@@ -210,16 +236,16 @@ function worldDrawing(e: DepotEvent, ep: Episode, f: Frame) {
         y,
         136,
         "Bag " + o.id,
-        order?.holder ?? f.cargoByBag?.[o.id].holder ?? "",
+        f.cargoByBag?.[o.id]?.holder ?? "",
         "done",
       );
-      box(g, 196, y, 134, "Delivery route", "From the bag’s address", "read");
+      box(g, 196, y, 134, String(row?.route ?? o.route), "Delivery address", "read");
       box(
         g,
         385,
         y,
         132,
-        String(order?.coach ?? row?.coach ?? "Unresolved"),
+        String(row?.coach ?? "Unresolved"),
         "Destination",
         "read",
       );
@@ -231,7 +257,7 @@ function worldDrawing(e: DepotEvent, ep: Episode, f: Frame) {
   line(g, "M140 70 H196 M327 70 H383 M263 91 V139", "done");
   box(g, 6, 50, 134, String(f.holder), "Current holder", "done", "holder");
   box(g, 196, 50, 132, String(r.bag), "Mail to deliver", "read", "bag");
-  box(g, 383, 50, 136, "Delivery route", "Bag’s address", "read", "address");
+  box(g, 383, 50, 136, String(r.route), "Delivery address", "read", "address");
   box(
     g,
     193,
@@ -392,8 +418,15 @@ export function dispatchDrawing(ep: Episode, e: DepotEvent, f: Frame) {
   if (!graph?.nodes.length) {
     if (proposed) {
       const empty = canvas(120, "Empty proposal");
-      empty.append(text(16, 65, "Hold requested", "label"));
+      box(empty, 112, 39, 300,
+        rejected ? "Hold rejected" : "Hold requested",
+        rejected ? "The validator found a feasible plan" : "The planner submitted an empty action list",
+        rejected ? "stale" : "proposed");
       return empty;
+    }
+    if (e.kind === "hold") {
+      const read = ep.events.filter((v) => v.seq < e.seq && v.kind === "read").at(-1);
+      if (read) return worldDrawing(read, ep, f);
     }
     return worldDrawing(e, ep, f);
   }
@@ -406,7 +439,7 @@ export function dispatchDrawing(ep: Episode, e: DepotEvent, f: Frame) {
       "aria-label",
       (rejected
         ? "Returned draft for revision "
-        : "Orchestrator proposal for revision ") + proposal.targetRevision,
+        : "Proposed plan for revision ") + proposal.targetRevision,
     );
   }
   const rejectedInput = rejected

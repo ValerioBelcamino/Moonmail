@@ -10,6 +10,8 @@ The planning horizon is the current delivery goal. In the three-order recording,
 
 The local symbolic planner searches backward through action effects and compares feasible forklift and hoist combinations. The LLM reads the goal and the same action contracts, then proposes actions, robot assignments and causal dependencies. It can try a different combination when the validator explains why a draft failed. Both planners can recover from a fault. Relate tells each which pending assignments must survive, and the validator enforces those commitments in the next revision. [Symbolic planner](../moonmail/mail_planning.py) · [LLM proposal and correction loop](../moonmail/mail_agent.py)
 
+Eligibility comes from the graph at the planning step. For example, a custom bay with just a picker and a low courier starts with both robots on the sorting side. The station lift can load the bag, but neither robot qualifies to sign at the platform desk in that read. The planner holds the train. The courier would qualify after crossing. Predicting that future change of eligibility would require planning an intermediate goal or modelling the change in the action contracts.
+
 ## One dispatch cycle
 
 ```mermaid
@@ -40,7 +42,7 @@ sequenceDiagram
     A->>D: Read the changed state for the next revision
 ```
 
-The viewer follows the same sequence. **Facts available to the orchestrator** shows its input. **Proposed action plan** shows the submitted draft. **Approved action plan** shows the revision the executor can run. **Query graph** pauses playback and runs a selected Cypher query as of the playhead. Facts and action statuses decode the latest committed event snapshot at that step. Eligibility comes from the last planning read. The event evidence underneath records the query, returned rows and model payload at the selected simulation step.
+In the viewer, **Eligible robots** shows candidates from the first planning read. **Proposed action plan** shows the submitted draft. **Approved action plan** shows the revision the executor can run. **Query graph** pauses playback. The facts and action-status queries return the latest committed event snapshot at that step. Eligibility comes from the last planning read. The event evidence includes the captured query, its rows and the planner’s input.
 
 **Robot bodies** traverses the actual robot, chassis, skill and mount relationships from the run’s Relate file. The selected step supplies the online state of Jack’s carriage. During live execution the inspector reads an atomically published checkpoint. Fault and revision queries apply the playhead tick before returning rows. The optional Cypher editor opens a read-only connection to a completed store. Its example uses the bound `$tick` to select historical events.
 
@@ -113,7 +115,7 @@ The table summarizes the data used in one dispatch. The schema reference lists e
 | Proposed and admitted work | `ProposalAttempt` stores the submitted JSON, author, intended revision, verdict and feedback. A `PlanRevision` `INCLUDES` actions with `ASSIGNED_TO`, `DEPENDS_ON`, `REQUIRES` and `ESTABLISHES` edges. | Every attempt is recorded. An accepted revision links to its predecessor and can include existing action nodes. |
 | History | An observation `VIOLATES` a fact, `INVALIDATES` a directly affected action and `BLOCKS` a downstream action. Stored events carry the point-in-time plan and tool evidence. | Appended as observations, attempts and completions occur. The final database can still answer what changed and why. |
 
-The application finds grid paths and reserves bodies and cells for concurrent jobs. The database holds the durable operational state and task dependencies. The renderer interpolates between recorded positions and animates handling. Scrubbing the viewer reads the event snapshot for that tick. Running a new episode executes the graph queries again. [Storage and readiness](../moonmail/mail_store.py) · [Station execution](../moonmail/mail_episode.py) · [Concurrent execution](../moonmail/yard.py)
+The application finds grid paths and reserves bodies and cells for concurrent jobs. The database holds the durable operational state and task dependencies. The renderer interpolates between recorded positions and animates handling. Scrubbing the viewer reads the event snapshot for that tick. Running a new episode executes the graph queries again. [Dispatch loop and live checkpoints](../moonmail/episode.py) · [Single-order executor](../moonmail/mail_episode.py) · [Multi-order executor](../moonmail/yard.py)
 
 ## How a dispatch recovers
 
@@ -260,9 +262,7 @@ RETURN count(a) AS original_actions_kept
 
 ## Rendering the evidence
 
-The opening follows the shelf, hatch, coach and signing desk with markers projected through the Blender camera. Its two robot branches join at the Scan node read from the recorded database. The middle follows one execution through a slipped collar, a surviving signature, a compatible repair and the approved departure. The camera rides with that train into the larger depot and holds on the five robots working in parallel before a one-second silent end card. [Film scene and edit](../tools/film_review/README.md)
-
-The film samples the viewer’s robot trajectories, arm joints, mast and bag position against the recorded ticks. Blender evaluates a continuous camera path at 60 frames per second. When the mast tips, a short burst of sparks and drawn smoke follows the actual 3D collar. The graph reads the same fault tick to mark the load and departure. The revision brings the existing signature node forward and adds Patch’s repair as a prerequisite of the load. [Recorded graph queries](../tools/film_review/evidence.py) · [Robot poses](../tools/film_review/export_scene.py) · [Camera and scene](../tools/film_review/studio.py)
+The film follows the recorded actions. Blender samples the viewer’s robot poses and the collar’s position. The graph overlay reads the corresponding event from Relate. When Jack’s collar slips, the sparks appear on the mast as the graph marks the affected load and departure. [Film production guide](../tools/film_review/README.md) · [Queries behind the overlays](../tools/film_review/evidence.py)
 
 ![Smoke rises from Jack’s slipped collar. On the graph, loading is blocked, departure waits for that load, and the signature is ready to scan.](fork-fault.webp)
 

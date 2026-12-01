@@ -202,11 +202,7 @@ def checkpoint_prefix(case, orders):
 
 def read_world(db, case, scene):
     orders = {o["id"]: o for o in scene["yard"]["orders"]}
-    positions = {
-        r["id"]: (r["x"], r["z"])
-        for r in rows(db, "MATCH (r:Robot) RETURN r.id AS id,r.x AS x,r.z AS z")
-    }
-    world = read_yard_world(db, scene, orders, positions, contracts_for(orders))
+    world = read_yard_world(db, scene, orders, contracts_for(orders))
     if case.load_only:
         del world.contracts["depart"], world.options["depart"]
         world.terminal = "confirm_delivery"
@@ -244,7 +240,8 @@ def execute(db, world, orders, verified, ids, sequence=None):
         else sequence
     )
     events = []
-    for tick, op in enumerate(sequence, 1):
+    last = rows(db, "MATCH (a:Action {status:'done'}) RETURN max(a.finished) AS tick")[0]["tick"]
+    for tick, op in enumerate(sequence, (last or 0) + 1):
         uid = ids[op]
         guards = rows(
             db,

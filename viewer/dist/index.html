@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#08151e" />
     <title>Moonmail · How a robot fleet shares a plan</title>
-    <script type="module" crossorigin src="./assets/index-Bpa5Qgnz.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DB5GKoM6.css">
+    <script type="module" crossorigin src="./assets/index-u7uSSBpl.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Dg4wQBA5.css">
   </head>
   <body>
-    <main id="film" class="review opening">
+    <main id="film">
       <header>
         <div class="wordmark"><b aria-hidden="true">☾</b> Moonmail</div>
         <div class="top-tools">
@@ -42,26 +42,18 @@
             <div id="goals"></div>
           </div>
           <div id="pipeline" aria-label="Dispatch stage">
-            <span
-              data-role="state"
-              title="Stores the goal, robot capabilities, action plan and current state."
-              ><i aria-hidden="true">⌘</i> Relate</span
-            ><em aria-hidden="true">→</em>
-            <span
-              data-role="model"
-              title="Reads the graph and proposes actions and their dependencies."
-              ><i aria-hidden="true">✧</i> <b id="author">Orchestrator</b></span
-            ><em aria-hidden="true">→</em>
-            <span
-              data-role="verify"
-              title="Checks robot abilities, custody and action order with Z3."
-              ><i aria-hidden="true">✓</i> Validator</span
-            ><em aria-hidden="true">→</em
-            ><span
-              data-role="execute"
-              title="Runs ready actions and records their effects in Relate."
-              ><i aria-hidden="true">▷</i> Executor</span
-            >
+            <span data-role="state" title="Stores the goal, robot capabilities, action plan and current state.">
+              <i aria-hidden="true">⌘</i> Relate
+            </span>
+            <span data-role="model" title="Reads the graph and proposes actions and their dependencies.">
+              <i aria-hidden="true">✧</i> <b id="author">Orchestrator</b>
+            </span>
+            <span data-role="verify" title="Checks robot abilities, custody and action order with Z3.">
+              <i aria-hidden="true">✓</i> Validator
+            </span>
+            <span data-role="execute" title="Runs ready actions and records their effects in Relate.">
+              <i aria-hidden="true">▷</i> Executor
+            </span>
           </div>
           <div class="graph-switch" role="group" aria-label="Graph view">
             <button id="plan-tab" aria-pressed="true">Dispatch graph</button>
@@ -140,6 +132,7 @@
             >Mechanic’s tool<select id="kit">
               <option value="driver">Hex driver</option>
               <option value="probe">Inspection probe</option>
+              <option value="off">No mechanic</option>
             </select></label
           >
           <fieldset id="fleet-fields" hidden>
@@ -222,7 +215,7 @@ ORDER BY step DESC LIMIT 10</textarea>
           <pre id="query"></pre><pre id="rows"></pre>
         </details>
         <details>
-          <summary>Orchestrator input, proposal and feedback</summary>
+          <summary>Planner input, proposal and feedback</summary>
           <pre id="raw"></pre>
         </details>
         <a id="database" download="moonmail.rl"

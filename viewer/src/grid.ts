@@ -1,5 +1,22 @@
-import type { Episode } from "./types";
+import type { Cell, Episode, Frame, Layout } from "./types";
 import { drawingScale, observeCanvasSize } from "./rendering";
+
+function landmarkCells(layout: Layout, frame: Frame) {
+  const order = layout.yard?.orders[0];
+  const cells: Record<string, Cell | undefined> = {
+    ...layout.gates,
+    ...frame.robots,
+    Fork: frame.robots.Jack,
+    Shelf: layout.yard ? order?.shelf : layout.shelf,
+    Socket: layout.yard ? order?.door : layout.socket,
+    Waybill: order?.desk ?? layout.desk,
+    "Mail lift": order?.lift ?? layout.lift,
+  };
+  if (order) cells["Shelf " + order.id] = order.shelf;
+  const destination = order?.coach ?? layout.destination;
+  cells.Bag = frame.holder === destination ? cells.Socket : cells[frame.holder];
+  return cells;
+}
 
 // An offline floor plan for browsers where a WebGL context is unavailable.
 export class FloorPlan {
@@ -16,7 +33,6 @@ export class FloorPlan {
     this.ep = e;
     this.draw(0);
   }
-  composition(_review: boolean) {}
   view(_top: boolean) {
     this.draw(this.tick);
   }
@@ -26,20 +42,8 @@ export class FloorPlan {
   anchor(name: string) {
     const e = this.ep;
     if (!e) return undefined;
-    const f = e.frames[Math.floor(this.tick)],
-      l = e.layout,
-      o = l.yard?.orders[0];
-    const where: Record<string, readonly number[] | undefined> = {
-      ...f.robots,
-      ...l.gates,
-      Fork: f.robots.Jack,
-      Shelf: l.shelf,
-      Waybill: o?.desk ?? l.desk,
-      Socket: o?.door ?? l.socket,
-      "Mail lift": o?.lift ?? l.lift,
-    };
-    if (name === "Bag") name = f.holder === l.destination ? "Socket" : f.holder;
-    const cell = where[name];
+    const l = e.layout;
+    const cell = landmarkCells(l, e.frames[Math.floor(this.tick)])[name];
     if (!cell) return undefined;
     const w = this.canvas.clientWidth,
       h = this.canvas.clientHeight;
@@ -97,13 +101,9 @@ export class FloorPlan {
     if (e.layout.lift) tile(...e.layout.lift, "#72b69d");
     if (e.layout.baggage) tile(...e.layout.baggage, "#ad9670");
     for (const p of e.layout.obstacles) tile(...p, "#91764f");
+    const landmarks = landmarkCells(e.layout, frame);
     for (const name of this.focused) {
-      const position = {
-        ...frame.robots,
-        ...e.layout.gates,
-        Socket: e.layout.socket,
-        ...(e.layout.lift ? { "Mail lift": e.layout.lift } : {}),
-      }[name];
+      const position = landmarks[name];
       if (position) {
         ctx.strokeStyle = "#ffde82";
         ctx.lineWidth = 0.09;
@@ -113,6 +113,7 @@ export class FloorPlan {
     ctx.textAlign = "center";
     ctx.font = ".42px sans-serif";
     for (const [id, pos] of Object.entries(frame.robots)) {
+      if (!pos) continue;
       ctx.fillStyle =
         {
           Wick: "#f5a04c",
@@ -158,9 +159,7 @@ export class FloorPlan {
             ? order.door
             : owner === "Mail lift"
               ? order.lift
-              : (Object.entries(frame.robots).find(
-                  ([id]) => id === owner,
-                )?.[1] ?? order.shelf);
+              : (owner && frame.robots[owner]) || order.shelf;
         ctx.fillStyle = "#ffdd85";
         ctx.fillRect(cell[0] + 0.47, cell[1] - 0.09, 0.63, 0.48);
         ctx.fillStyle = "#573716";
@@ -168,14 +167,7 @@ export class FloorPlan {
       }
       return;
     }
-    const p =
-      frame.holder === "Mail lift" && e.layout.lift
-        ? e.layout.lift
-        : frame.holder === "Shelf"
-          ? e.layout.shelf
-          : frame.holder === "Socket" || frame.holder === e.layout.destination
-            ? e.layout.socket
-            : frame.robots[frame.holder as keyof typeof frame.robots];
+    const p = landmarks.Bag;
     if (!p) return;
     ctx.fillStyle = "#ffdc77";
     ctx.font = ".68px Georgia";

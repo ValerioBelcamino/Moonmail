@@ -6,7 +6,7 @@ import relate
 from fastapi.testclient import TestClient
 
 from moonmail import server
-from moonmail.depot import Scenario, layout, read_facts
+from moonmail.depot import Scenario, layout
 from moonmail.episode import run_episode
 from moonmail.mail_agent import propose
 from moonmail.mail_episode import MailRun
@@ -28,14 +28,18 @@ def test_lifting_requires_a_working_mounted_carriage(station, archived):
     if archived:
         db.execute("MATCH (s:Skill {id:'Fork'}) SET s.requires_tool=null,s.label=null")
 
-    def check(state, candidate, can_lift):
+    direct = local_plan(refresh(db, scene), {})
+
+    def check(state, candidate):
         world = refresh(db, scene)
-        facts = read_facts(db)
-        assert facts.robots["Jack"]["body"] == "Lift"
-        assert ("Fork" in facts.skills["Jack"]) == can_lift
         assert world.facts["forks"] == state
         assert ("Jack" in world.options["load"]) == candidate
         assert {"Jack", "Patch"} <= world.options["manifest"].keys()
+        if state == "online":
+            assert verify(direct, world, {}).actors["load"] == "Jack"
+        else:
+            with pytest.raises(InvalidPlan):
+                verify(direct, world, {})
         bindings = verify(local_plan(world, {}), world, {}).actors
         loading_steps = {
             op: actor
@@ -49,18 +53,18 @@ def test_lifting_requires_a_working_mounted_carriage(station, archived):
         }
         assert loading_steps == expected_steps[state]
 
-    check("online", True, True)
+    check("online", True)
     db.execute("MATCH (t:Tool {id:'Fork carriage'}) SET t.online=false")
-    check("offline", True, False)
+    check("offline", True)
     db.execute("MATCH (:Robot {id:'Jack'})-[m:MOUNTS]->(:Tool) DELETE m")
     db.execute("MATCH (t:Tool {id:'Fork carriage'}) SET t.online=true")
-    check("unmounted", False, False)
+    check("unmounted", False)
     db.execute(
         "MATCH (r:Robot {id:'Jack'}),(t:Tool {id:'Fork carriage'}) CREATE (r)-[:MOUNTS]->(t)"
     )
-    check("online", True, True)
+    check("online", True)
     db.execute("MATCH (t:Tool {id:'Fork carriage'}) DETACH DELETE t")
-    check("unmounted", False, False)
+    check("unmounted", False)
 
 
 @pytest.mark.parametrize(
@@ -76,7 +80,7 @@ def test_both_skill_paths_are_required_even_when_the_tool_is_online(station, cla
     world = refresh(db, scene)
     assert world.facts["forks"] == "online"
     assert world.options["load"] == {}
-    assert "Fork" not in read_facts(db).skills["Jack"]
+    assert "load" not in verify(local_plan(world, {}), world, {}).actors
     assert {"Jack", "Patch"} <= world.options["manifest"].keys()
 
 
@@ -245,6 +249,22 @@ def test_guard_change_between_dispatch_and_commit(station):
     assert rebound["load"]["uid"] == "1/load"
 
 
+def test_a_fork_slip_is_recorded_when_the_accepted_plan_uses_the_hoist(station):
+    db, scene = station
+    db.execute("MATCH (:Tool {id:'Fork carriage'})-[p:PROVIDES]->(:Skill) DELETE p")
+    run = MailRun(db, scene, "deterministic", None)
+    assert run.plan()
+    before = run.events[-1]["planGraph"]
+    assert "hoist" in {n["op"] for n in before["nodes"]}
+    assert not run.observe("forks")
+    event = run.events[-1]
+    assert event["kind"] == "observation" and event["planGraph"] == before
+    assert event["observation"] == {"fact": "forks", "before": "online", "after": "offline"}
+    assert event["proof"]["rows"] == [{"fact": "forks", "observed": "offline"}]
+    assert run.frames[event["tick"]]["fork_online"] is False
+    assert not run.observe("forks") and run.events[-1]["seq"] == event["seq"]
+
+
 def test_no_grid_route_invalidates_the_bound_action(station):
     db, scene = station
     run = MailRun(db, scene, "deterministic", None)
@@ -284,6 +304,7 @@ def test_stream_already_contains_running_graph_before_completion(tmp_path, monke
         n["state"] == "running" for n in action["events"][0]["planGraph"]["nodes"]
     )
     url = "/api/episodes/" + e["id"]
+    assert client.get(url).json() == e
     assert client.get(url + "/graph").status_code == 200
     inspection = client.get(url + "/evidence/departure").json()
     assert inspection["database"] == "episode.rl"

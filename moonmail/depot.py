@@ -2,12 +2,9 @@
 
 import random
 from contextlib import contextmanager
-from dataclasses import dataclass
 from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
-
-from .inspection import LIFTS, REPAIRS
 
 
 class YardFleet(BaseModel):
@@ -44,14 +41,17 @@ class Scenario(BaseModel):
 
 
 def layout(seed, service_kit="off"):
+    """Build the one-order depot, including Patch’s outer service aisle."""
     rng = random.Random(seed)
     rack_x = rng.choice([1, 2, 3])
     return {
-        "width": 13,
-        "depth": 7,
+        "width": 14,
+        "depth": 8,
         "wall": 6,
         "gates": {"Shutter": [6, 2], "Hatch": [6, 5]},
         "shelf": [rack_x, 1],
+        "desk": [9, 3],
+        "destination": "Coach B",
         "socket": [11, 2],
         "lift": [11, 5],
         "baggage": [8, 3],
@@ -61,7 +61,7 @@ def layout(seed, service_kit="off"):
             "Wick": [1, 4],
             "Skim": [rng.choice([3, 4]), 4],
             "Jack": [9, 4],
-            **({"Patch": [10, 6]} if service_kit != "off" else {}),
+            **({"Patch": [10, 7]} if service_kit != "off" else {}),
         },
         "service_kit": service_kit,
     }
@@ -175,93 +175,3 @@ def seed_graph(db, scene, height):
                 CREATE (r)-[:MOUNTS]->(i)""",
                 {"instrument": "Hex driver" if driver else "Inspection probe"},
             )
-
-
-@dataclass
-class Facts:
-    robots: dict
-    gates: list
-    clearance: dict
-    skills: dict
-    manipulators: set
-    receivers: set
-    lifts: list
-    failed: list
-    repairs: list
-    height: int
-    source: int
-    target: int
-    holder: str
-
-
-def read_facts(db):
-    robots = {
-        r["id"]: r
-        for r in db.execute("""MATCH (r:Robot)-[:INSTANCE_OF]->(b)
-        RETURN r.id AS id, r.x AS x, r.z AS z, b.cm AS cm, b.deck AS deck,
-        b.reach AS reach, b.id AS body ORDER BY id""").fetchall()
-    }
-    mounted = db.execute("""MATCH (r:Robot)-[:MOUNTS]->(t:Tool)-[:PROVIDES]->(s:Skill)
-        RETURN r.id AS robot,s.id AS skill,t.id AS tool,t.online AS online""").fetchall()
-    working = {(r["robot"], r["skill"]) for r in mounted if r["online"]}
-    failed = [
-        {key: r[key] for key in ("robot", "skill", "tool")}
-        for r in mounted
-        if r["online"] is False
-    ]
-    skills = {r: set() for r in robots}
-    for row in db.execute("""MATCH (r:Robot)-[:INSTANCE_OF]->(:Embodiment)-[:HAS_SKILL]->(s:Skill)
-        RETURN r.id AS id,s.id AS skill,s.requires_tool AS needs_tool""").fetchall():
-        # Archived graphs predate requires_tool. Their tool-backed lifting skill
-        # keeps the same meaning even when the carriage has been removed.
-        needs_tool = (
-            row["needs_tool"]
-            if row["needs_tool"] is not None
-            else row["skill"] == "Fork"
-        )
-        if not needs_tool or (row["id"], row["skill"]) in working:
-            skills[row["id"]].add(row["skill"])
-
-    def handlers(edge):
-        return {
-            r["id"]
-            for r in db.execute(f"""MATCH (r:Robot)-[:INSTANCE_OF]->()
-            -[:HAS_SKILL]->(s:Skill)<-[:{edge}]-(:Tray)<-[:USES]-(:Parcel)
-            RETURN DISTINCT r.id AS id, s.id AS skill""").fetchall()
-            if r["skill"] in skills[r["id"]]
-        }
-
-    gates = db.execute("""MATCH (:Zone)-[:EXIT]->(g:Passage)-[:ENTERS]->(:Zone)
-        RETURN g.id AS id, g.cm AS cm, g.open AS open ORDER BY cm""").fetchall()
-    clearance = {r: {False: set(), True: set()} for r in robots}
-    for loaded in (False, True):
-        for row in db.execute(
-            """MATCH (r:Robot)-[:INSTANCE_OF]->(b), (p:Parcel),
-            (:Zone)-[:EXIT]->(g:Passage)-[:ENTERS]->(:Zone)
-            WHERE g.open = true AND b.cm <= g.cm AND
-            ($loaded = false OR b.deck + p.cm <= g.cm)
-            RETURN r.id AS robot, g.id AS gate""",
-            {"loaded": loaded},
-        ).fetchall():
-            clearance[row["robot"]][loaded].add(row["gate"])
-    state = db.execute("""MATCH (o:Order)-[:REQUESTS]->(p)-[:HELD_BY]->(h),
-        (o)-[:DELIVER_TO]->(t), (s:Station {id:'Shelf'})
-        RETURN h.id AS holder, p.cm AS height, t.cm AS target, s.cm AS source""").fetchall()
-    if len(state) != 1:
-        raise RuntimeError("Expected one owner and one destination")
-    return Facts(
-        robots,
-        gates,
-        clearance,
-        skills,
-        handlers("HANDLED_WITH"),
-        handlers("RESTS_ON"),
-        [
-            row
-            for row in db.execute(LIFTS).fetchall()
-            if row["skill"] in skills[row["robot"]]
-        ],
-        failed,
-        db.execute(REPAIRS).fetchall(),
-        **state[0],
-    )

@@ -1,6 +1,6 @@
 # Moonmail planning benchmark
 
-20 dispatch checkpoints · 68 trials per input · gpt-6-luna. Each pair starts from the same saved Relate database and uses the station’s planner, Z3 validator and symbolic executor.
+20 dispatch checkpoints · 68 trials per input · gpt-6-luna. Each pair starts from the same saved Relate database and uses the station’s planner and Z3 validator. A headless executor checks and applies the accepted actions.
 
 Moonmail produced **19 more correct first drafts** than the full-state baseline. It used **55.3% fewer model tokens** across all trials, including corrections. Median time spent in model calls per trial was **21.6% lower**.
 

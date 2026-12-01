@@ -386,7 +386,7 @@ def paired_results(suite, records, model_names):
     model = ", ".join(sorted(model_names)) or "no completed model response"
     parts = [
         f"{len(suite['cases'])} dispatch checkpoints · {n} trials per input · {model}. "
-        "Each pair starts from the same saved Relate database and uses the station’s planner, Z3 validator and symbolic executor.",
+        "Each pair starts from the same saved Relate database and uses the station’s planner and Z3 validator. A headless executor checks and applies the accepted actions.",
     ]
     difference = first["relate"] - first["flat"]
     headline = "Both inputs produced the same number of correct first drafts."

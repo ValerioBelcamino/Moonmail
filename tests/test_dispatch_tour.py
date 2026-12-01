@@ -10,7 +10,6 @@ from fastapi.testclient import TestClient
 from moonmail import server
 from moonmail.depot import Scenario
 from moonmail.episode import episode_steps, run_episode
-from moonmail.mail_episode import mail_steps
 from moonmail.mail_store import READY
 from moonmail.recordings import recording
 from moonmail.yard import YardRun, seed_yard, yard_layout
@@ -111,7 +110,7 @@ def test_bundled_probe_shows_the_rejected_attempt_and_its_actual_retry():
 
 def test_stream_publishes_the_draft_before_it_can_be_executed(tmp_path):
     scene = Scenario(mission="mail", service_kit="driver", fork_fault=True)
-    packets = list(mail_steps(scene, tmp_path, "deterministic", None))
+    packets = list(episode_steps(scene, tmp_path))
     phases = [e for p in packets for e in p.get("events", [])]
     events = [e for e in phases if e["kind"] in ("read", "proposal", "decision")]
     assert [e["kind"] for e in events] == ["read", "proposal", "decision"] * 2
@@ -143,6 +142,10 @@ def test_junction_shares_one_departure_and_preserves_the_other_orders(
     episode = run_episode(scene, tmp_path)
     assert episode["outcome"] == "delivered"
     events, frames = episode["events"], episode["frames"]
+    layout = episode["layout"]
+    first_order = layout["yard"]["orders"][0]
+    assert layout["destination"] == first_order["coach"] == frames[-1]["holder"]
+    assert layout["desk"] == first_order["desk"]
     reads = [e["modelInput"] for e in events if e["kind"] == "read"]
     assert {d["address"] for d in reads[0]["orders"].values()} == {
         "Northport",
@@ -211,6 +214,35 @@ def test_junction_holds_all_coaches_with_incomplete_goal(tmp_path, observation):
     assert e["outcome"] == "blocked" and e["events"][-1]["kind"] == "hold"
     assert all(f["signal"] == "red" for f in e["frames"])
     assert e["frames"][-1]["cargoByBag"]["47"]["holder"] == "Skim"
+    reread = [event["modelInput"] for event in e["events"] if event["kind"] == "read"][-1]
+    assert reread["orders"]["47"]["address"] == "Northport"
+    assert reread["world"]["47/address"] == ("unresolved" if observation == "address" else "matched")
+
+
+@pytest.mark.parametrize("change", ["missing", "duplicate", "reassigned"])
+def test_yard_rechecks_unique_custody_before_moving_a_dispatched_wave(change):
+    settings = Scenario(mission="yard", service_kit="driver")
+    scene = yard_layout(settings)
+    with relate.connect(":memory:") as db:
+        seed_yard(db, scene, settings)
+        run = YardRun(db, scene, "deterministic", None)
+        assert run.plan()
+        wave = run.execute_wave(db.execute(READY, {"rev": 1}).fetchall())
+        next(wave)
+        before = dict(run.positions)
+        if change != "duplicate":
+            db.execute("MATCH (:Parcel {id:'Bag 47'})-[r:HELD_BY]->() DELETE r")
+        if change != "missing":
+            db.execute("MATCH (p:Parcel {id:'Bag 47'}),(r:Robot {id:'Jack'}) CREATE (p)-[:HELD_BY]->(r)")
+        with pytest.raises(StopIteration) as stopped:
+            next(wave)
+        assert stopped.value.value is False and run.positions == before
+        assert run.world.facts["47/cargo"] == "custody mismatch"
+        assert run.custody["47"] == ("Jack" if change == "reassigned" else "unknown")
+        assert run.custody["52"] == "Shelf 52"
+        assert not db.execute("MATCH (c:CustodyChange) RETURN c.tick").fetchall()
+        assert not run.plan() and run.events[-1]["kind"] == "hold"
+        assert "Bag 47 needs one confirmed holder" in run.events[-1]["reason"]
 
 
 def test_unreachable_junction_wave_becomes_a_graph_observation(tmp_path):
@@ -290,6 +322,7 @@ def test_live_checkpoint_is_queryable_before_completion_and_cleaned_on_cancel(tm
         header = next(steps)
         url = "/api/episodes/" + header["id"]
         with TestClient(server.app) as client:
+            assert client.get(url).status_code == 404
             assert client.get(url + "/evidence/bodies?tick=0").json()["rows"]
             assert client.get(url + "/graph").status_code == 404
             for packet in steps:
@@ -300,6 +333,25 @@ def test_live_checkpoint_is_queryable_before_completion_and_cleaned_on_cancel(tm
     finally:
         steps.close()
     assert list((tmp_path / "runs").iterdir()) == []
+
+
+def test_live_planner_picker_uses_the_transport_configuration(tmp_path, monkeypatch):
+    for prefix in ("MOONMAIL_AZURE_", "CUT_LLM_"):
+        for key in ("ENDPOINT", "API_KEY", "MODEL"):
+            monkeypatch.delenv(prefix + key, raising=False)
+    config = tmp_path / "settings.env"
+    monkeypatch.setenv("MOONMAIL_LIVE_AZURE_ENV_FILE", str(config))
+    config.write_text("# No model configured\n")
+    with TestClient(server.app) as client:
+        assert client.get("/api/live").json()["controllers"] == ["deterministic"]
+        assert client.post("/api/live?controller=azure", json={}).status_code == 503
+        config.write_text(
+            "MOONMAIL_AZURE_ENDPOINT=https://station.example\n"
+            "MOONMAIL_AZURE_API_KEY=test\nMOONMAIL_AZURE_MODEL=example\n"
+        )
+        assert client.get("/api/live").json()["controllers"] == ["deterministic", "azure"]
+        monkeypatch.setenv("MOONMAIL_AZURE_ENDPOINT", "invalid")
+        assert client.get("/api/live").json()["controllers"] == ["deterministic"]
 
 
 @pytest.mark.parametrize("couriers, expected", [(1, "blocked"), (2, "delivered")])

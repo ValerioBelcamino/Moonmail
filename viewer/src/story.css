@@ -1,5 +1,8 @@
 :root {
   color-scheme: dark;
+  --canvas: #0b1d27;
+  --gold: #e8bd80;
+  --pad: clamp(17px, 3.3vw, 60px);
   --paper: #f7e9cf;
   --copper: #efb66c;
   --mint: #9ad9c0;
@@ -17,6 +20,7 @@
 }
 body {
   margin: 0;
+  background: var(--canvas);
 }
 button,
 select,
@@ -110,13 +114,6 @@ button:disabled {
   stroke-dasharray: 7 3;
   animation: trace 1.7s linear infinite;
 }
-.g-token {
-  fill: #e0ba7d;
-}
-.g-legend {
-  font: 10.5px var(--mono);
-  fill: #becdc8;
-}
 @keyframes trace {
   to {
     stroke-dashoffset: -40;
@@ -161,8 +158,6 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: clamp(9px, 1.6vw, 27px);
-  padding-top: 10px;
-  border-top: 1px solid var(--rule);
 }
 #play {
   background: #f0c486;
@@ -345,16 +340,6 @@ summary {
 }
 .g-node.done .state-icon {
   fill: var(--mint);
-}
-:root {
-  --canvas: #0b1d27;
-  --ink: #142c36;
-  --muted: #b5c7c7;
-  --gold: #e8bd80;
-  --pad: clamp(17px, 3.3vw, 60px);
-}
-body {
-  background: var(--canvas);
 }
 h1,
 h2,
@@ -566,11 +551,10 @@ figcaption {
   color: inherit;
 }
 #pipeline {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
-  justify-content: space-between;
-  margin: clamp(13px, 2.3vh, 31px) 0;
-  gap: 5px;
+  margin: 12px 0 15px;
 }
 #pipeline span {
   display: inline-flex;
@@ -593,11 +577,6 @@ figcaption {
 }
 #pipeline b {
   font: inherit;
-}
-#pipeline em {
-  font-style: normal;
-  color: #6e9395;
-  font-size: 19px;
 }
 #pipeline .lit {
   color: #ffdaa2;
@@ -699,10 +678,6 @@ footer {
   flex-direction: column;
   justify-content: center;
 }
-.rail {
-  border: 0;
-  padding: 0;
-}
 @media (min-width: 1650px) {
   #film {
     grid-template-rows: 86px 1fr 90px;
@@ -725,9 +700,6 @@ footer {
   }
   #goal {
     padding: 10px 0;
-  }
-  #pipeline {
-    margin: 10px 0;
   }
   #evidence {
     min-height: 45px;
@@ -820,9 +792,6 @@ footer {
     font-size: 11px;
     gap: 3px 8px;
   }
-  #pipeline {
-    margin: 7px 0;
-  }
   #pipeline i {
     width: 22px;
     height: 22px;
@@ -877,9 +846,6 @@ footer {
     flex-direction: column;
     gap: 3px;
   }
-  #pipeline em {
-    font-size: 13px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -913,10 +879,6 @@ footer {
   }
 }
 
-.readout {
-  font: 600 14px var(--sans);
-  fill: #e3cfaa;
-}
 
 .junction-label {
   font-size: 9px;
@@ -961,9 +923,6 @@ footer {
     width: 19px;
     height: 19px;
     font-size: 13px;
-  }
-  #pipeline em {
-    font-size: 11px;
   }
 }
 @media (max-width: 760px) {
@@ -1142,15 +1101,6 @@ footer {
   }
 }
 
-#pipeline {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0;
-  margin: 12px 0 15px;
-}
-#pipeline em {
-  display: none;
-}
 #pipeline span {
   flex-direction: column;
   gap: 4px;
@@ -1171,9 +1121,6 @@ footer {
   border-top: 1px solid #486467;
 }
 @media (max-width: 760px) {
-  #pipeline {
-    margin: 7px 0;
-  }
   #pipeline i {
     width: 19px;
     height: 19px;

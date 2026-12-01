@@ -64,7 +64,7 @@ def events_from_store(db):
     return [json.loads(row["data"]) for row in rows]
 
 
-def recording(folder: Path, name: Recording):
+def recording(folder: Path, name: Recording | Literal["episode"]):
     motion = json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
     with relate.connect(str(folder / f"{name}.rl"), read_only=True) as db:
         return {

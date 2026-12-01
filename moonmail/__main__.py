@@ -81,11 +81,11 @@ def main():
         print(f"Open Moonmail at http://{url_host}:{args.port}/", flush=True)
         uvicorn.run("moonmail.server:app", host=args.host, port=args.port)
         return
-    fleet = None
-    if args.fleet:
-        if args.mission == "mail":
-            parser.error("--fleet uses the yard mission")
-        try:
+    if args.fleet and args.mission == "mail":
+        parser.error("--fleet uses the yard mission")
+    try:
+        fleet = None
+        if args.fleet:
             fleet = YardFleet(
                 **dict(
                     zip(
@@ -94,19 +94,22 @@ def main():
                     )
                 )
             )
-        except ValidationError as exc:
-            parser.error(str(exc))
-    scenario = Scenario(
-        mission=args.mission or ("yard" if fleet else "mail"),
-        fleet=fleet,
-        seed=args.seed,
-        service_kit=args.service_kit,
-        mail_fault=None if args.fault == "none" else args.fault,
-        jam=args.case != "open",
-        parcel_cm=args.height
-        if args.height is not None
-        else (26 if args.case == "oversize" else 18),
-    )
+        scenario = Scenario(
+            mission=args.mission or ("yard" if fleet else "mail"),
+            fleet=fleet,
+            seed=args.seed,
+            service_kit=args.service_kit,
+            mail_fault=None if args.fault == "none" else args.fault,
+            jam=args.case != "open",
+            parcel_cm=args.height
+            if args.height is not None
+            else (26 if args.case == "oversize" else 18),
+        )
+    except ValidationError as exc:
+        issue = exc.errors()[0]
+        field = ".".join(map(str, issue["loc"]))
+        message = issue["msg"].removeprefix("Value error, ")
+        parser.error(f"{field} {message.removeprefix('Input ')}" if field else message)
     episode = run_episode(scenario, args.output, args.controller, args.env_file)
     print(episode["outcome"], args.output / episode["id"] / "episode.rl")
 

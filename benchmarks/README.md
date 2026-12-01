@@ -9,7 +9,7 @@ The benchmark asks whether an LLM makes better dispatch decisions when Relate co
 | Moonmail with Relate | Current facts, robot candidates and approach costs for each action. After a fault, the graph read also identifies the pending assignments and dependencies to preserve. |
 | Full-state baseline | Current facts, physical entities and relationships, chassis and equipment, service areas, coordinates, eligibility rules, and the plan before the observation. The model can derive candidates and surviving assignments from these records. |
 
-Both start from private copies of the same Relate file. The model uses the station’s `read_dispatch_graph` and `propose_dag` tools to choose actions and dependencies. It can nominate an actor or delegate assignment to Z3. The goal, action contracts, model settings, validator feedback and four-draft budget are identical. The symbolic executor applies accepted actions, and a separate read checks the final cargo, signatures and signal. [Station LLM loop](../moonmail/mail_agent.py) · [Validator](../moonmail/mail_planning.py)
+Both start from private copies of the same Relate file. The model uses the station’s `read_dispatch_graph` and `propose_dag` tools to choose actions and dependencies. It can nominate an actor or delegate assignment to Z3. The goal, action contracts, model settings, validator feedback and four-draft budget are identical. Both inputs use the station’s plan writer. A headless benchmark executor applies the accepted actions in dependency order, checking stored guards and predecessors at each step. A separate graph read checks the final cargo, signatures and signal. Grid travel and animation run in the interactive station. [Station LLM loop](../moonmail/mail_agent.py) · [Validator](../moonmail/mail_planning.py) · [Benchmark executor](../moonmail/bench_cases.py)
 
 ## What do the cases test?
 
@@ -36,7 +36,9 @@ uv run --locked -m moonmail bench inspect midrun-6-shared-driver --trial 4
 uv run --locked -m moonmail bench inspect midrun-6-shared-driver --why
 ```
 
-The first command compares the two planners. The second executes the fault-impact and equipment queries on the saved database. Add `--mode relate --trial 4 --attempt 2 --input` to an inspect command to see the exact messages and tool schema for that proposal. Running `bench inspect` on its own prints the full report. Each case also links to its decision-time database and the compressed final Relate file for every trial.
+The first command compares the two planners. The second executes the fault-impact and equipment queries on the saved database. Add `--mode relate --trial 4 --attempt 2 --input` to see the messages, graph data and tool schema for that proposal. Provider reasoning items retain their IDs. Running `bench inspect` on its own prints the full report. Each case also links to its decision-time database and the compressed final Relate file for every trial.
+
+For the published mid-delivery trials, read `decision.rl` for completed work up to the fault and the trial JSON’s ordered `execution` list for what followed. Those archived runs restarted the `Action.finished` counter at the checkpoint. Comparing those numbers across the fault can reverse the apparent order of a prerequisite and its successor. Fresh runs continue the counter from the last completed action. The scores use validator verdicts and final graph state.
 
 With Docker, build once with `docker compose build station`. The image includes the recorded evidence.
 

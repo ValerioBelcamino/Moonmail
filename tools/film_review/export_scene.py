@@ -12,15 +12,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--server", default="http://127.0.0.1:5187")
+    parser.add_argument("--browser", help="Path to an installed Chromium executable")
     args = parser.parse_args()
     args.directory.mkdir(exist_ok=True, parents=True)
     with sync_playwright() as pw:
-        chrome = next(
-            Path.home().glob(".cache/ms-playwright/chromium-*/chrome-linux64/chrome"),
-            None,
-        )
         browser = pw.chromium.launch(
-            executable_path=str(chrome) if chrome else None,
+            executable_path=args.browser,
             args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
         )
         page = browser.new_page()

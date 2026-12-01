@@ -8,12 +8,17 @@ import {
   excludeFromBakedShadows,
   observeCanvasSize,
 } from "./rendering";
-import type { Cell, Episode, Motion, Robot } from "./types";
+import type { Cell, DepotEvent, Episode, Motion, RobotModel, StationLayout } from "./types";
+type ServiceKit = NonNullable<Episode["scenario"]["service_kit"]>;
+function forkSlipped(event?: DepotEvent) {
+  return event?.kind === "fork fault" ||
+    (event?.observation?.fact === "forks" && event.observation.after === "offline");
+}
 const brass = 0xc09756,
   metal = 0x405854,
   dark = 0x182e32,
   ivory = 0xf0deb0;
-export const colors = {
+const colors = {
   Wick: 0xf3a044,
   Skim: 0x72c9a6,
   Jack: 0x609ed0,
@@ -174,7 +179,7 @@ class Arm {
   constructor(
     private body: T.Group,
     service: boolean,
-    probe: boolean,
+    kit: ServiceKit = "off",
   ) {
     this.shoulder = service
       ? new T.Vector3(0.36, 0.5, 0.12)
@@ -228,24 +233,20 @@ class Arm {
     assembly.add(this.hand);
     if (service) {
       box(this.hand, 0.17, 0.17, 0.28, color, 0, 0, -0.18, 0.05);
-      this.hand.add(this.bit);
-      const chuck = cylinder(this.bit, 0.082, 0.12, metal, 0, 0, -0.085);
-      chuck.rotation.x = Math.PI / 2;
-      const tip = part(
-        this.bit,
-        new T.CylinderGeometry(
-          probe ? 0.018 : 0.043,
-          probe ? 0.026 : 0.043,
-          0.12,
-          6,
-        ),
-        probe ? 0x73edce : brass,
-        0,
-        0,
-        -0.057,
-      );
-      tip.rotation.x = Math.PI / 2;
-      box(this.bit, 0.026, 0.023, 0.08, ivory, 0.046, 0.012, -0.06);
+      if (kit !== "off") {
+        this.hand.add(this.bit);
+        const chuck = cylinder(this.bit, 0.082, 0.12, metal, 0, 0, -0.085);
+        chuck.rotation.x = Math.PI / 2;
+        const probe = kit === "probe";
+        const tip = part(
+          this.bit,
+          new T.CylinderGeometry(probe ? 0.018 : 0.043, probe ? 0.026 : 0.043, 0.12, 6),
+          probe ? 0x73edce : brass,
+          0, 0, -0.057,
+        );
+        tip.rotation.x = Math.PI / 2;
+        box(this.bit, 0.026, 0.023, 0.08, ivory, 0.046, 0.012, -0.06);
+      }
     } else {
       box(this.hand, 0.37, 0.095, 0.12, metal, 0, 0.045, -0.15, 0.025);
       for (const side of [-1, 1]) {
@@ -425,7 +426,7 @@ interface Machine {
   wheels: Wheel[];
 }
 
-function character(id: Robot, probe: boolean): Machine {
+function character(id: RobotModel, kit: ServiceKit = "driver"): Machine {
   const body = new T.Group(),
     color = colors[id],
     wheels: Wheel[] = [];
@@ -507,7 +508,7 @@ function character(id: Robot, probe: boolean): Machine {
     );
     box(body, 0.43, 0.145, 0.17, metal, 0.13, 0.695, 0.015, 0.035);
     box(body, 0.23, 0.09, 0.133, brass, 0.19, 0.776, 0.015, 0.025);
-    rig.arm = new Arm(body, false, false);
+    rig.arm = new Arm(body, false);
     faceY = 1.15;
     faceZ = 0.139;
   } else if (lift) {
@@ -639,7 +640,7 @@ function character(id: Robot, probe: boolean): Machine {
     );
     for (const z of [-0.33, -0.28, -0.23])
       box(body, 0.23, 0.014, 0.017, metal, -0.045, 0.835, z);
-    rig.arm = new Arm(body, true, probe);
+    rig.arm = new Arm(body, true, kit);
     faceY = 0.597;
     faceZ = 0.242;
   } else {
@@ -920,7 +921,7 @@ function liftAndSet(
       : T.MathUtils.lerp(top, dest.y, ease(t, 0.72, 1));
   return p;
 }
-function traySeat(rig: Machine, body: Robot) {
+function traySeat(rig: Machine, body: RobotModel) {
   const p =
     body === "Wick"
       ? new T.Vector3(0.4, 0.75, 0.49)
@@ -1075,7 +1076,7 @@ class JunctionMiniature {
     for (const [x, z] of ep.layout.obstacles)
       shippingCrate(root, x, z, 0.9, 0.64, 0.88);
     for (const [name, type] of Object.entries(yard.bodies)) {
-      const rig = character(type, ep.scenario.service_kit === "probe");
+      const rig = character(type, ep.scenario.service_kit);
       rig.body.scale.setScalar(0.92);
       root.add(rig.body);
       this.robots.set(name, rig);
@@ -1155,8 +1156,7 @@ class JunctionMiniature {
     // Each station animation starts when the recorded actors reach their work cells.
     const local = (id: string, p: T.Vector3) =>
       this.robots.get(id)!.body.localToWorld(p);
-    const cell = (i: number, id: string) =>
-      (ep.frames[i].robots as Record<string, Cell>)[id];
+    const cell = (i: number, id: string) => ep.frames[i].robots[id];
     function progress(
       uid: string,
       ticks: number,
@@ -1173,7 +1173,7 @@ class JunctionMiniature {
     }
     const atCell = (i: number, who: string, target: Cell) => {
       const c = cell(i, who);
-      return c[0] === target[0] && c[1] === target[1];
+      return c?.[0] === target[0] && c[1] === target[1];
     };
     for (const order of yard.orders) {
       const bag = this.bags.get(order.id)!,
@@ -1279,10 +1279,10 @@ class JunctionMiniature {
       ? progress(repair.uid, 4, (i) => {
           const p = cell(i, repair.actor),
             j = cell(i, "Jack");
-          return Math.abs(p[0] - j[0]) + Math.abs(p[1] - j[1]) === 1;
+          return !!p && !!j && Math.abs(p[0] - j[0]) + Math.abs(p[1] - j[1]) === 1;
         })
       : 0;
-    const fault = history.find((e) => e.kind === "fork fault");
+    const fault = history.find(forkSlipped);
     if (jack) serviceFault(
       jack,
       at,
@@ -1350,9 +1350,9 @@ export class Depot {
   private readonly camera = new T.OrthographicCamera();
   private readonly renderer: T.WebGLRenderer;
   private sun = new T.DirectionalLight(0xffe3b7, 2.05);
-  private rigs = {} as Partial<Record<Robot, Machine>>;
-  private names: Robot[] = [];
-  private labels = new Map<Robot, HTMLElement>();
+  private rigs = {} as Partial<Record<RobotModel, Machine>>;
+  private names: RobotModel[] = [];
+  private labels = new Map<RobotModel, HTMLElement>();
   private at = 0;
   private mailbag = new T.Group();
   private shutter = new T.Group();
@@ -1361,10 +1361,6 @@ export class Depot {
   private markers = new Map<string, T.Mesh>();
   private ep?: Episode;
   private top = false;
-  private review = false;
-  composition(review: boolean) {
-    this.review = review;
-  }
   private ratio = 1;
   private motionScale = 1;
   private lateFrames = 0;
@@ -1445,7 +1441,7 @@ export class Depot {
   anchor(name: string) {
     let point = this.junction?.anchor(name === "Fork" ? "Jack" : name);
     if (!this.junction) {
-      const rig = this.rigs[name as Robot];
+      const rig = this.rigs[name as RobotModel];
       if (rig)
         point = rig.body.position
           .clone()
@@ -1478,7 +1474,6 @@ export class Depot {
   }
   load(ep: Episode) {
     this.ep = ep;
-    this.drive = new StationDrive(ep);
     this.at = 0;
     this.rail = [];
     this.liftRail = undefined;
@@ -1488,7 +1483,6 @@ export class Depot {
     this.scanLine = undefined;
     this.signature = undefined;
     this.signalLamp = undefined;
-    this.names = Object.keys(ep.layout.starts) as Robot[];
     this.rigs = {};
     for (const label of this.labels.values()) label.remove();
     this.labels.clear();
@@ -1528,6 +1522,8 @@ export class Depot {
       this.resize();
       return;
     }
+    this.drive = new StationDrive(ep);
+    this.names = (Object.keys(colors) as RobotModel[]).filter(name => name in l.starts);
     box(
       r,
       l.width + 1.05,
@@ -1861,7 +1857,7 @@ export class Depot {
     postbag(this.mailbag, ep.scenario.parcel_cm);
     r.add(this.mailbag);
     for (const name of this.names) {
-      const rig = character(name, ep.scenario.service_kit === "probe");
+      const rig = character(name, ep.scenario.service_kit);
       rig.body.scale.setScalar(0.94);
       this.rigs[name] = rig;
       r.add(rig.body);
@@ -1944,17 +1940,11 @@ export class Depot {
     this.draw(0);
     this.resize();
   }
-  private cameraShot(at: number, motion: Motion | undefined) {
-    const ep = this.ep!,
-      layout = ep.layout;
+  private cameraShot(layout: StationLayout, at: number, motion: Motion | undefined) {
+    const ep = this.ep!;
     const ordinary = new T.Vector3(4.8, 8.6, 14.3),
       shelfSide = new T.Vector3(-7.5, 5.3, 7.5),
       serviceSide = new T.Vector3(-5.8, 7.3, 13);
-    const beside =
-      ep.scenario.mission === "mail" &&
-      this.review &&
-      this.host.clientWidth > 780;
-    const usableRatio = this.ratio * (beside ? 0.64 : 1);
     const wide = {
       aim: new T.Vector3(
         (layout.width - 1) / 2,
@@ -1964,22 +1954,20 @@ export class Depot {
       span: Math.max(
         layout.depth * 0.86,
         ((layout.width + 1.05) * 0.95 + (layout.depth + 1.84) * 0.318 + 0.18) /
-          usableRatio,
+          this.ratio,
       ),
       names: this.names,
       angle: ordinary,
     };
     const pose = (
-      tick: number,
-      ids: Robot[],
+      ids: string[],
       span: number,
       loc?: Cell,
       angle = ordinary,
     ) => {
-      const f = Math.min(ep.frames.length - 1, Math.max(0, tick)),
-        frame = ep.frames[Math.floor(f)],
-        next = ep.frames[Math.ceil(f)],
-        alpha = ease(f % 1);
+      const frame = ep.frames[Math.floor(at)],
+        next = ep.frames[Math.ceil(at)],
+        alpha = ease(at % 1);
       const aim = new T.Vector3(0, 0.53, 0);
       if (loc) aim.set(loc[0], 0.65, loc[1]);
       else if (ids.length) {
@@ -1992,166 +1980,88 @@ export class Depot {
       }
       return {
         aim,
-        span: Math.max(span, (span * 1.32) / usableRatio),
+        span: Math.max(span, (span * 1.32) / this.ratio),
         names: ids,
         angle,
       };
     };
-    const shot = (event: Episode["events"][number], tick: number) => {
-      const m = event.motion;
-      if (event.kind === "jam")
-        return pose(tick, [], 4.7, layout.gates.Shutter);
-      if (
-        event.kind === "fork fault" ||
-        (["read", "proposal"].includes(event.kind) &&
-          (event.targetRevision ?? 0) > 1 &&
-          ep.events.some((e) => e.kind === "fork fault" && e.tick < event.tick))
-      )
-        return pose(tick, ["Jack"], 3.12, undefined, serviceSide);
-      if (
-        event.kind === "repair" ||
-        m?.kind === "repair" ||
-        (event.choices?.some((c) => c.repair) &&
-          event.title.includes("repairs"))
-      )
-        return pose(tick, ["Patch", "Jack"], 3.05, undefined, serviceSide);
-      if (m?.kind === "move")
-        return pose(
-          tick,
-          [m.actor],
-          4.5,
-          layout.gates[String(event.proof?.rows[0]?.gate ?? "Hatch")],
-        );
-      if (m?.kind === "pick" || event.kind === "pick")
-        return pose(
-          tick,
-          [m?.actor ?? event.actors[0]],
-          3.25,
-          [layout.shelf[0], 0.64],
-          shelfSide,
-        );
-      if (
-        m?.kind === "place" ||
-        event.kind === "place" ||
-        event.kind === "delivered" ||
-        event.kind === "feed"
-      )
-        return pose(tick, event.actors, 3.7, layout.socket);
-      if (
-        event.kind === "dock" ||
-        (event.choices?.some((c) => c.via) && event.title.includes("lift"))
-      )
-        return pose(tick, ["Skim"], 5.6, layout.lift);
-      if (m?.kind === "transfer" || event.kind === "transfer")
-        return pose(tick, event.actors, 3.9);
-      if (event.kind === "decision" && event.actors.length === 1)
-        return pose(
-          tick,
-          event.actors,
-          4.8,
-          undefined,
-          event.actors[0] === "Wick" ? shelfSide : ordinary,
-        );
-      return wide;
-    };
-    const events = ep.events.filter(
-      (e) => e.tick <= at && e.kind !== "move" && e.kind !== "order",
-    );
-    const last = events.at(-1),
-      prev = events.at(-2);
-    let target = last ? shot(last, at) : wide;
-    const from = prev && last ? shot(prev, last.tick) : wide;
-    const mix = last
-      ? last.kind === "fork fault"
-        ? 1
-        : ease(at - last.tick, 0, 1.15)
-      : 1;
-    let blend = mix;
-    if (ep.scenario.mission === "mail") {
-      const e = ep.events
-        .filter((e) => e.kind !== "completed" && e.tick <= at)
-        .at(-1);
-      if (e?.kind === "read" && e.targetRevision === 1) {
+    let target: ReturnType<typeof pose> = wide;
+    const e = ep.events
+      .filter(event => event.kind !== "completed" && event.tick <= at)
+      .at(-1);
+    if (e?.kind === "read" && e.targetRevision === 1) {
+      target = pose(
+        ["Wick", "Skim"],
+        3.95,
+        undefined,
+        new T.Vector3(4.8, 4.9, 11),
+      );
+      const closer = ease(at - e.tick, 0.18, 0.43);
+      target.aim.lerp(wide.aim, 1 - closer);
+      target.angle.lerp(wide.angle, 1 - closer);
+      target.span = T.MathUtils.lerp(wide.span, target.span, closer);
+    } else if (e?.kind === "assignment") {
+      const op = e.op,
+        actor = e.actors[0];
+      if (op === "collect")
+        target = pose([actor], 3.9, [layout.shelf[0], 1.2], shelfSide);
+      else if (op === "stage") target = pose(["Wick", "Skim"], 4.4);
+      else if (op === "cross")
+        target = pose(["Skim"], 4.2, layout.gates.Hatch);
+      else if (op === "manifest")
+        target = pose([actor], 4.1, layout.desk, serviceSide);
+      else if (op === "repair")
         target = pose(
-          at,
-          ["Wick", "Skim"],
-          3.95,
+          [actor, "Jack"],
+          3.24,
           undefined,
-          new T.Vector3(4.8, 4.9, 11),
+          new T.Vector3(-11.8, 5.9, 3.2),
         );
-        const closer = ease(at - e.tick, 0.18, 0.43);
-        target.aim.lerp(wide.aim, 1 - closer);
-        target.angle.lerp(wide.angle, 1 - closer);
-        target.span = T.MathUtils.lerp(wide.span, target.span, closer);
-      } else if (e?.kind === "assignment") {
-        const op = e.op,
-          actor = e.actors[0];
-        if (op === "collect")
-          target = pose(at, [actor], 3.9, [layout.shelf[0], 1.2], shelfSide);
-        else if (op === "stage") target = pose(at, ["Wick", "Skim"], 4.4);
-        else if (op === "cross")
-          target = pose(at, ["Skim"], 4.2, layout.gates.Hatch);
-        else if (op === "manifest")
-          target = pose(at, [actor], 4.1, layout.desk, serviceSide);
-        else if (op === "repair")
-          target = pose(
-            at,
-            [actor, "Jack"],
-            3.24,
-            undefined,
-            new T.Vector3(-11.8, 5.9, 3.2),
-          );
-        else if (op === "load" && motion?.kind === "place")
-          target = pose(
-            at,
-            [],
-            4.1,
-            [layout.socket[0], layout.socket[1] - 0.85],
-            new T.Vector3(-6.5, 5.0, 9),
-          );
-        else if (op === "load" && motion?.kind === "transfer")
-          target = pose(
-            at,
-            ["Skim", actor],
-            3.5,
-            undefined,
-            new T.Vector3(-4.6, 4.1, 9),
-          );
-        else if (op === "load" || op === "hoist")
-          target = pose(at, [actor], 5.6, undefined, serviceSide);
-        else {
-          const release = ep.frames.find((f) => f.signal === "green")?.tick;
-          const travel = release === undefined ? 0 : ease(at - release, 1.4, 6);
-          target = pose(at, [], 7, [10 + 4.5 * travel, 1]);
-        }
-      } else if (e?.kind === "fork fault")
+      else if (op === "load" && motion?.kind === "place")
         target = pose(
-          at,
-          ["Jack"],
-          3.55,
-          undefined,
-          new T.Vector3(5.2, 5.8, 12),
+          [],
+          4.1,
+          [layout.socket[0], layout.socket[1] - 0.85],
+          new T.Vector3(-6.5, 5.0, 9),
         );
-      else if (
-        (e &&
-          ["read", "proposal", "rejected"].includes(e.kind) &&
-          (e.targetRevision ?? 0) > 1 &&
-          ep.events.some((v) => v.kind === "fork fault" && v.tick < e.tick)) ||
-        (e?.kind === "decision" && (e.planGraph?.revision ?? 0) > 1)
-      )
+      else if (op === "load" && motion?.kind === "transfer")
         target = pose(
-          at,
-          ["Jack", ...(ep.layout.starts.Patch ? ["Patch" as Robot] : [])],
-          4.9,
+          ["Skim", actor],
+          3.5,
           undefined,
-          serviceSide,
+          new T.Vector3(-4.6, 4.1, 9),
         );
-      else if (e?.kind === "delivered") target = pose(at, [], 8.6, [14.5, 1]);
-      else target = wide;
-      blend = 1;
-    }
-    const aim = from.aim.clone().lerp(target.aim, blend);
-    let height = T.MathUtils.lerp(from.span, target.span, blend);
+      else if (op === "load" || op === "hoist")
+        target = pose([actor], 5.6, undefined, serviceSide);
+      else {
+        const release = ep.frames.find((f) => f.signal === "green")?.tick;
+        const travel = release === undefined ? 0 : ease(at - release, 1.4, 6);
+        target = pose([], 7, [10 + 4.5 * travel, 1]);
+      }
+    } else if (forkSlipped(e))
+      target = pose(
+        ["Jack"],
+        3.55,
+        undefined,
+        new T.Vector3(5.2, 5.8, 12),
+      );
+    else if (
+      (e &&
+        ["read", "proposal", "rejected"].includes(e.kind) &&
+        (e.targetRevision ?? 0) > 1 &&
+        ep.events.some((v) => forkSlipped(v) && v.tick < e.tick)) ||
+      (e?.kind === "decision" && (e.planGraph?.revision ?? 0) > 1)
+    )
+      target = pose(
+        ep.layout.starts.Patch ? ["Jack", "Patch"] : ["Jack"],
+        4.9,
+        undefined,
+        serviceSide,
+      );
+    else if (e?.kind === "delivered") target = pose([], 8.6, [14.5, 1]);
+
+    const aim = target.aim;
+    let height = target.span;
     let active = target.names;
     if (this.top) {
       aim.copy(wide.aim);
@@ -2164,15 +2074,11 @@ export class Depot {
     // A steady three-quarter view keeps depth and the end effector in the same shot.
     this.camera.position
       .copy(aim)
-      .add(
-        this.top
-          ? new T.Vector3(0, 25, 0.012)
-          : from.angle.clone().lerp(target.angle, blend),
-      );
+      .add(this.top ? new T.Vector3(0, 25, 0.012) : target.angle);
     this.camera.lookAt(aim);
     Object.assign(this.camera, {
-      left: -height * this.ratio * (beside ? 0.692 : 0.5),
-      right: height * this.ratio * (beside ? 0.308 : 0.5),
+      left: -height * this.ratio / 2,
+      right: height * this.ratio / 2,
       top: height / 2,
       bottom: -height / 2,
       near: 0.05,
@@ -2203,17 +2109,16 @@ export class Depot {
   }
 
   draw(t: number) {
-    if (!this.ep?.frames.length) return;
-    if (this.junction) {
-      this.at = T.MathUtils.clamp(t, 0, this.ep.frames.length - 1);
-      this.junction.draw(this.at, this.camera, this.ratio, this.top);
+    const ep = this.ep;
+    if (!ep?.frames.length) return;
+    const { frames, layout } = ep;
+    const at = T.MathUtils.clamp(t, 0, frames.length - 1);
+    this.at = at;
+    if (layout.yard) {
+      this.junction!.draw(at, this.camera, this.ratio, this.top);
       this.renderer.render(this.scene, this.camera);
       return;
     }
-    const ep = this.ep,
-      { frames, layout } = ep,
-      at = T.MathUtils.clamp(t, 0, frames.length - 1);
-    this.at = at;
     const i = Math.floor(at),
       a = frames[i],
       b = frames[Math.min(i + 1, frames.length - 1)],
@@ -2251,7 +2156,7 @@ export class Depot {
     }
 
     const jack = this.rigs.Jack!,
-      fault = ep.events.find((e) => e.kind === "fork fault" && e.tick <= at);
+      fault = ep.events.find((e) => forkSlipped(e) && e.tick <= at);
     const repairProgress = m?.kind === "repair" ? progress : 0;
     serviceFault(
       jack,
@@ -2326,7 +2231,7 @@ export class Depot {
         );
         return v.lerp(onboard, ease(p, 0.32, 1));
       }
-      return traySeat(this.rigs[owner as Robot]!, owner as Robot);
+      return traySeat(this.rigs[owner as RobotModel]!, owner as RobotModel);
     };
     let parcel = carry(a.holder).lerp(carry(b.holder), mix);
     const wick = this.rigs.Wick!,
@@ -2419,7 +2324,7 @@ export class Depot {
           : 0x0d201d,
       );
     }
-    this.cameraShot(at, m);
+    this.cameraShot(layout, at, m);
     this.renderer.render(this.scene, this.camera);
   }
 }

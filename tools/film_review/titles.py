@@ -5,6 +5,7 @@ from contextlib import contextmanager, nullcontext
 from functools import lru_cache
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -24,11 +25,11 @@ QUIET = "#abc2c0"
 FAINT = "#6d9598"
 FULL = skia.Rect.MakeWH(W, H)
 LEFT = 900
-FILES = {
-    "serif": ("georgia.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"),
-    "sans": ("segoeui.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
-    "bold": ("segoeuib.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
-    "mono": ("consola.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"),
+FONT_FAMILIES = {
+    "serif": ("georgia.ttf", "Georgia", "DejaVu Serif"),
+    "sans": ("segoeui.ttf", "Segoe UI", "DejaVu Sans"),
+    "bold": ("segoeuib.ttf", "Segoe UI", "DejaVu Sans"),
+    "mono": ("consola.ttf", "Consolas", "DejaVu Sans Mono"),
 }
 
 
@@ -61,11 +62,25 @@ def ink(code, alpha=1, width=0):
 
 
 @lru_cache(None)
+def typeface(family):
+    filename, preferred, fallback = FONT_FAMILIES[family]
+    directory = os.environ.get("MOONMAIL_FILM_FONT_DIR")
+    if directory:
+        face = skia.Typeface.MakeFromFile(str(Path(directory) / filename))
+        if face:
+            return face
+    manager = skia.FontMgr.RefDefault()
+    style = skia.FontStyle.Bold() if family == "bold" else skia.FontStyle.Normal()
+    for name in (preferred, fallback):
+        face = manager.matchFamilyStyle(name, style)
+        if face:
+            return face
+    return manager.matchFamilyStyle(None, style)
+
+
+@lru_cache(None)
 def font(family, size):
-    name, alt = FILES[family]
-    path = Path("/mnt/c/Windows/Fonts") / name
-    face = skia.Typeface.MakeFromFile(str(path if path.exists() else alt))
-    f = skia.Font(face, size)
+    f = skia.Font(typeface(family), size)
     f.setEdging(skia.Font.Edging.kAntiAlias)
     f.setSubpixel(True)
     return f
@@ -1598,7 +1613,7 @@ def travel(c, t, anchors, e):
 
 
 @contextmanager
-def video_stream(shot, work, output, frame_count):
+def video_stream(output, frame_count):
     output.parent.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=output.parent) as staging:
         staged = Path(staging) / "render.mp4"
@@ -1618,22 +1633,6 @@ def video_stream(shot, work, output, frame_count):
             str(FPS),
             "-i",
             "pipe:0",
-            "-i",
-            str(work / (shot + "-mix.wav")),
-            "-i",
-            str(work / (shot + ".srt")),
-            "-map",
-            "0:v",
-            "-map",
-            "1:a",
-            "-map",
-            "2:s",
-            "-c:s",
-            "mov_text",
-            "-metadata:s:s:0",
-            "language=eng",
-            "-disposition:s:0",
-            "0",
             "-c:v",
             "libx264",
             "-threads",
@@ -1650,10 +1649,6 @@ def video_stream(shot, work, output, frame_count):
             "bt709",
             "-color_trc",
             "bt709",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "256k",
             "-t",
             str(frame_count / FPS),
             "-movflags",
@@ -1670,9 +1665,8 @@ def video_stream(shot, work, output, frame_count):
 
 def compose(shot, base, work, output, proof=None):
     evidence = json.loads((work / "evidence.json").read_text(encoding="utf-8"))
-    plate_shot = shot
     pts = json.loads(
-        (base / (plate_shot + "-anchors.json")).read_text(encoding="utf-8")
+        (base / (shot + "-anchors.json")).read_text(encoding="utf-8")
     )
     im_info = skia.ImageInfo.Make(
         W, H, skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kPremul_AlphaType
@@ -1682,13 +1676,13 @@ def compose(shot, base, work, output, proof=None):
     canvas = surface.getCanvas()
     frames = [int(n) for n in proof.split(",")] if proof else range(1, len(pts) + 1)
     output_stream = (
-        nullcontext(None) if proof else video_stream(shot, work, output, len(pts))
+        nullcontext(None) if proof else video_stream(output, len(pts))
     )
     previous_plate = None
     with output_stream as stream:
         for frame in frames:
             plate_number = pts[frame - 1].get("plate", frame)
-            file = base / (plate_shot + "-frames") / f"plate-{plate_number:04}.jpg"
+            file = base / (shot + "-frames") / f"plate-{plate_number:04}.jpg"
             if proof and not file.exists():
                 file = base / f"{shot}-proof-{frame:04}.jpg"
             if file != previous_plate:

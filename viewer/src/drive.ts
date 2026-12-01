@@ -1,18 +1,15 @@
 import type { Cell, Episode, Frame, YardOrder } from "./types";
 import { MathUtils } from "three";
 
-interface Sample {
+export interface DrivePose {
   x: number;
   z: number;
   yaw: number;
   distance: number;
 }
-export interface DrivePose extends Sample {}
 const turn = (a: number, b: number) =>
   Math.atan2(Math.sin(b - a), Math.cos(b - a));
 const bearing = (p: Cell, q: Cell) => Math.atan2(q[0] - p[0], q[1] - p[1]);
-const cell = (frame: Frame, id: string) =>
-  (frame.robots as Record<string, Cell>)[id];
 
 // The desk cell is where the scanner parks. The worktop sits beside the aisle.
 export function deskWorktop([x, z]: Cell, yardRow?: number): Cell {
@@ -22,25 +19,26 @@ export function deskWorktop([x, z]: Cell, yardRow?: number): Cell {
 
 // Bake only the newly received ticks. A seek and a live arrival use the same wheel phase.
 export class StationDrive {
-  private tracks = new Map<string, Sample[]>();
+  private tracks = new Map<string, DrivePose[]>();
   private length = 0;
   private eventIndex = -1;
   constructor(private ep: Episode) {
     for (const id of Object.keys(ep.layout.starts)) this.tracks.set(id, []);
   }
-  private parkingPoint(id: string, i: number, last?: Sample): Cell {
-    const frame = this.ep.frames[i],
-      p = cell(frame, id);
-    if (id !== "Patch" || !last) return p;
-    const jack = cell(frame, "Jack"),
-      dx = p[0] - jack[0],
+  private parkingPoint(id: string, i: number, last?: DrivePose): Cell {
+    const frame = this.ep.frames[i];
+    const p = frame.robots[id];
+    if (!p) throw new Error(`Missing position for ${id} at tick ${frame.tick}`);
+    const jack = frame.robots.Jack;
+    if (id !== "Patch" || !last || !jack) return p;
+    const dx = p[0] - jack[0],
       dz = p[1] - jack[1];
     if (Math.abs(dx) + Math.abs(dz) !== 1) return p;
     // Leave room to turn both chassis while the driver reaches into the collar.
     if (frame.fork_online === false)
       return [p[0] + 0.16 * dx, p[1] + 0.16 * dz];
-    const old = cell(this.ep.frames[i - 1], id);
-    return old[0] === p[0] && old[1] === p[1] ? [last.x, last.z] : p;
+    const old = this.ep.frames[i - 1].robots[id];
+    return old?.[0] === p[0] && old[1] === p[1] ? [last.x, last.z] : p;
   }
   private duringHandling(
     id: string,
@@ -49,37 +47,39 @@ export class StationDrive {
     op: string,
     actor: string,
   ) {
-    const l = this.ep.layout,
-      p = cell(frame, id),
-      to = (q: Cell) => bearing(p, q);
+    const l = this.ep.layout;
+    const p = frame.robots[id];
+    if (!p) return;
+    const to = (q: Cell | undefined, offset = 0) =>
+      q ? bearing(p, q) + offset : undefined;
     const m = frame.motion;
     if (order) {
       if (op === "repair") {
-        if (id === "Jack") return to(cell(frame, actor)) - 0.65;
-        if (id === actor) return to(cell(frame, "Jack"));
+        if (id === "Jack") return to(frame.robots[actor], -0.65);
+        if (id === actor) return to(frame.robots.Jack);
       }
       if (id !== actor) return;
       if (op === "collect") return to([order.shelf[0], order.row - 1.04]);
-      if (op === "stage") return to(cell(frame, order.courier));
+      if (op === "stage") return to(frame.robots[order.courier]);
       if (op === "manifest") return to(deskWorktop(order.desk, order.row));
       if (op === "load")
         return frame.cargoByBag?.[order.id].holder === id ||
           p[0] > order.unload[0] + 1
           ? Math.PI / 2
-          : to(cell(frame, order.courier));
+          : to(frame.robots[order.courier]);
       return;
     }
-    if (!m || m.kind === "move") return;
+    if (l.yard || !m || m.kind === "move") return;
     if (m.kind === "repair" && id === m.to)
-      return to(cell(frame, m.actor)) - 0.65;
+      return to(frame.robots[m.actor], -0.65);
     if (id !== m.actor) return;
     if (m.kind === "pick") return to([l.shelf[0], 0]);
     if (m.kind === "place") return to([l.socket[0], l.socket[1] - 0.8]);
     if (m.kind === "scan" && l.desk) return to(deskWorktop(l.desk));
     if (m.kind === "transfer" || m.kind === "repair") {
-      const other = cell(frame, m.from === id ? m.to : m.from);
-      if (m.kind === "repair") return to(cell(frame, m.to));
-      if (other) return to(other);
+      const other = frame.robots[m.from === id ? m.to : m.from];
+      if (m.kind === "repair") return to(frame.robots[m.to]);
+      return to(other);
     }
     return;
   }
@@ -138,7 +138,7 @@ export class StationDrive {
       r = MathUtils.clamp((t - pivot) / (1 - pivot), 0, 1),
       prev = track[i - 1],
       next = track[i + 2],
-      continues = (u: Sample, v: Sample) =>
+      continues = (u: DrivePose, v: DrivePose) =>
         v.x - u.x === b.x - a.x && v.z - u.z === b.z - a.z,
       start = move && pivot < 0.01 && prev && continues(prev, a) ? 1 : 0,
       end = move && next && continues(b, next) ? 1 : 0,

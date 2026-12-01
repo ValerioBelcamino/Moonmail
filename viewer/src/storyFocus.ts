@@ -29,31 +29,36 @@ export function eventLink(
     selector: string,
     alert = false,
   ) => ({ target, caption, selector, alert });
-  const instrument =
-    ep.scenario.service_kit === "probe" ? "inspection probe" : "hex driver";
   if (e.kind === "order" && !yard) {
     if (p < 0.42) return link("Bag", "Bag on the shelf", op("bag"));
     if (p < 0.72) return link("Socket", "Destination coach", op("goal"));
     return link("Waybill", "Delivery slip", op("bill"));
   }
   if (e.kind === "read") {
-    if (e.targetRevision === 1 && !yard)
-      return p < 0.34
-        ? link("Bag", "Current holder", op("holder"))
-        : p < 0.69
-          ? link("Wick", "Wick · long arm", op("pick"))
-          : link("Skim", "Skim · low courier", op("cross"));
+    if (e.targetRevision === 1 && e.modelInput) {
+      if (!yard && p < 0.34) return link("Bag", "Current holder", op("holder"));
+      const job = p < (yard ? 0.5 : 0.69) ? "collect" : "cross";
+      const id = yard ? yard.orders[0].id + "/" + job : job;
+      const [actor] = Object.keys(e.modelInput.operators[id]?.eligible_and_approach ?? {});
+      if (actor) {
+        const node = !yard && job === "collect" ? "pick" : id;
+        return link(actor, actor + (job === "collect" ? " · shelf pickup" : " · hatch crossing"), op(node));
+      }
+      return;
+    }
+    const tool = e.modelInput?.instrument_interfaces.find(row =>
+      row.patient === "Jack" || (!yard && row.patient === undefined));
     if (
       e.targetRevision === 2 &&
       e.modelInput?.world.forks === "offline" &&
       e.modelInput?.operators[yard ? "47/repair" : "repair"] &&
-      ep.layout.starts.Patch
+      tool
     )
       return link(
-        "Patch",
-        "Patch · " + instrument,
+        tool.robot,
+        tool.robot + " · " + tool.instrument,
         op("tool"),
-        instrument === "inspection probe",
+        tool.fits !== tool.needs,
       );
   }
   if (e.kind === "fork fault") {
@@ -66,7 +71,8 @@ export function eventLink(
       );
     if (p < 0.78) return link("Fork", "Loading blocked", orderOp("load"), true);
     if (p < 0.95) return link("Fork", "Departure waits", op("depart"), true);
-    return link("Jack", "Scanner still works", orderOp("manifest"));
+    const sign = e.planGraph?.nodes.find(n => n.op === (yard ? "47/manifest" : "manifest"));
+    if (sign) return link(sign.actor, sign.actor + " · signing unaffected", orderOp("manifest"));
   }
   if (
     e.kind === "rejected" &&
@@ -78,8 +84,10 @@ export function eventLink(
     const ops = e.proposal?.steps.map((s) => s.op) ?? e.new ?? [];
     if (revised && ops.some((o) => o.endsWith("repair"))) {
       const actor = e.bindings?.[yard ? "47/repair" : "repair"] ?? e.proposal?.steps.find(s => s.op.endsWith("repair"))?.actor;
-      if (actor && actor !== "auto" && actor in ep.layout.starts)
-        return link(actor, actor + " · " + instrument, orderOp("repair"));
+      if (actor && actor !== "auto" && actor in ep.layout.starts) {
+        const mount = ep.fleetGraph.mounts.find(row => row.robot === actor && row.fits);
+        return link(actor, actor + " · " + (mount?.mounted ?? "repair"), orderOp("repair"));
+      }
     }
     if (revised && ops.some((o) => o.endsWith("hoist")))
       return link("Mail lift", "Station lift", orderOp("hoist"));
@@ -90,20 +98,18 @@ export function eventLink(
           ? link("Waybill", "Independent signature", op("manifest"))
           : link("Socket", "Both jobs must finish", op("depart"));
   }
-  const running = e.planGraph?.nodes.filter((n) => n.state === "running") ?? [];
-  const current = e.op
-    ? e.planGraph?.nodes.find((n) => n.op === e.op)
-    : running[0];
+  const nodes = e.planGraph?.nodes ?? [];
+  const current = nodes.find(n => n.uid === e.uid || e.active?.includes(n.uid))
+    ?? nodes.find(n => e.op ? n.op === e.op : n.state === "running");
   if (current) {
     const action = current.op.split("/").at(-1);
+    const frame = ep.frames[e.tick];
     if (action === "depart")
-      return link("Socket", "Train released", op(current.op));
-    if (
-      action === "stage" &&
-      (e.kind === "completed" ||
-        (!yard && ep.frames[Math.floor(e.tick)].holder === "Skim"))
-    )
-      return link("Skim", "Skim holds the bag", op(current.op));
+      return link("Socket", frame.signal === "green" ? "Train released" : "Checking departure", op(current.op));
+    if (action === "stage" && e.kind === "completed") {
+      const holder = frame.cargoByBag?.[current.op.split("/")[0]]?.holder ?? frame.holder;
+      if (holder in ep.layout.starts) return link(holder, holder + " holds the bag", op(current.op));
+    }
     if (action === "hoist")
       return link("Mail lift", "Station lift", op(current.op));
     if (current.actor && current.actor in (yard?.bodies ?? ep.layout.starts))

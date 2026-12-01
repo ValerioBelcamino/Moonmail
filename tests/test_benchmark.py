@@ -40,6 +40,8 @@ def test_keyless_trial_commits_expected_state_and_decision(tmp_path, name, opera
     final.write_bytes(gzip.decompress((folder / "local-1.rl.gz").read_bytes()))
     with relate.connect(str(final), read_only=True) as db:
         assert receipt(db) == result["final"]
+        assert not rows(db, """MATCH (a:Action {status:'done'})-[:DEPENDS_ON]->(p:Action)
+            WHERE p.finished >= a.finished RETURN a.uid AS action, p.uid AS predecessor""")
         if name == "use-hoist":
             shared = rows(
                 db,

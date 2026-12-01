@@ -16,7 +16,7 @@ Across 20 checkpoints, the same model produced 52 correct first drafts in 68 tri
 
 ## Try it
 
-From the downloaded project, `docker compose up --build` or `uv run --locked -m moonmail` starts the browser station at `http://127.0.0.1:8041/`. **Play** replays recorded decisions. **Quick guide** points to the controls as you use them. **Robot bodies** traces chassis, tools and skills. In **Run options → Custom fleet**, judges can change the active orders and the number of robots of each type, then watch a fresh simulation beside its action graph. The local planner needs no key. Judges can also connect their own Azure OpenAI deployment for fresh LLM proposals. **Query graph** pauses at a selected step and queries the evidence available then. The three bundled runs and each new experiment have their own persistent Relate file.
+From the downloaded project, `docker compose up --build` or `uv run --locked -m moonmail` starts the browser station at `http://127.0.0.1:8041/`. **Play** replays recorded decisions. **Quick guide** points to the controls as you use them. **Robot bodies** traces chassis, tools and skills. In **Run options → New run → Custom fleet**, you can change the active orders and the number of robots of each type, then watch a fresh simulation beside its action graph. The local planner needs no key. You can also connect your own Azure OpenAI deployment for fresh LLM proposals. **Query graph** pauses at a selected step and queries the evidence available then. The three bundled runs and each new experiment have their own persistent Relate file.
 
 ## What we built with
 
@@ -24,10 +24,9 @@ Relate’s embedded Python API, Cypher traversals and transactions power plan st
 
 The design draws on our earlier graph-planning and robot-simulation experiments. The railway delivery scenario, embodiment and action graphs, recorded dispatches and film were built for this entry.
 
-## Publishing the entry
+## Submission materials
 
-Use the title, short pitch and sections above for the Devpost description. The project is published on [GitHub](https://github.com/ValerioBelcamino/Moonmail). Use its public URL and the approved demo URL in the submission form.
-
-- Add the required GitHub topic `relate` and keep the repository public and tagged through the winner announcement. The organizers also recommend `relate-neo4j-hackathon`. [Submission checklist](https://relate.devpost.com/#requirements)
-- Upload the 1:59.4 film and check its link in a signed-out browser. Section 4 allows a film of up to two minutes or a working demo link. [Film](../moonmail-demo.mp4) · [English captions](moonmail.en.srt) · [Official rules](https://relate.devpost.com/rules)
-- Use the depot portrait for the project thumbnail. The two-robot capability graph and larger dispatch make complementary gallery images. [Depot portrait](depot.webp) · [Robot capabilities](embodiment-frame.webp) · [Final action graph](fleet-action-graph.webp) · [Architecture slides](presentation.pdf)
+- [Competition film · 1 min 59 s](../moonmail-demo.mp4) · [English captions](moonmail.en.srt)
+- [Architecture slides (PDF)](presentation.pdf) · [Source repository](https://github.com/ValerioBelcamino/Moonmail)
+- [Depot portrait](depot.webp) · [Robot capabilities](embodiment-frame.webp) · [Final fleet plan](fleet-action-graph.webp)
+- [Competition requirements](https://relate.devpost.com/#requirements) · [Official rules](https://relate.devpost.com/rules)

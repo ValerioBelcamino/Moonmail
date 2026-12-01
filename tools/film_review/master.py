@@ -11,7 +11,7 @@ import wave
 
 import numpy as np
 
-from audio import night_post
+from score import night_post
 from titles import end_card
 
 HERE = Path(__file__).resolve().parent

@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from .agent import azure_transport
 from .depot import Scenario
 from .episode import episode_steps, run_episode
 from .recordings import (
@@ -38,10 +39,15 @@ def narrated_film():
 
 def live_controllers():
     file = os.environ.get("MOONMAIL_LIVE_AZURE_ENV_FILE")
-    configured = (file and Path(file).is_file()) or all(
+    if not (file and Path(file).is_file()) and not all(
         os.environ.get("MOONMAIL_AZURE_" + k) for k in ("ENDPOINT", "API_KEY", "MODEL")
-    )
-    return ["deterministic", "azure"] if configured else ["deterministic"]
+    ):
+        return ["deterministic"]
+    try:
+        azure_transport(file)
+    except (OSError, ValueError):
+        return ["deterministic"]
+    return ["deterministic", "azure"]
 
 
 @app.get("/api/live")
@@ -72,7 +78,7 @@ async def live(
     pace: float = Query(0.48, ge=0, le=2),
 ):
     if controller not in live_controllers():
-        raise HTTPException(503, "Azure is not configured for this server")
+        raise HTTPException(503, "The LLM orchestrator is not configured on this station.")
 
     async def stream():
         # A Relate connection and all of its transactions stay on one thread.
@@ -111,6 +117,14 @@ async def live(
 @app.post("/api/episodes")
 def simulate(scenario: Scenario):
     return run_episode(scenario, ROOT / "runs")
+
+
+@app.get("/api/episodes/{run_id}")
+def completed_episode(run_id: UUID):
+    folder = ROOT / "runs" / run_id.hex
+    if not (folder / "episode.json").is_file() or not (folder / "episode.rl").is_file():
+        raise HTTPException(404, "This station has no completed run with that ID.")
+    return recording(folder, "episode")
 
 
 @app.get("/api/recordings/{name}")

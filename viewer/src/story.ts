@@ -23,8 +23,7 @@ try {
   stage = new FloorPlan(el("world"));
   el<HTMLButtonElement>("map").disabled = true;
 }
-const parameters = new URLSearchParams(location.search),
-  original = parameters.get("reel");
+const parameters = new URLSearchParams(location.search);
 let ep: Episode | undefined,
   asset = "",
   t = 0,
@@ -50,6 +49,7 @@ const dwell = (e: DepotEvent) => {
         proposal: 1.2,
         decision: 1.1,
         "fork fault": 1.6,
+        observation: 1.6,
         violation: 2.4,
         hold: 2,
         delivered: 1,
@@ -62,6 +62,7 @@ const dwell = (e: DepotEvent) => {
       proposal: 3.1,
       decision: 3.3,
       "fork fault": 4.2,
+      observation: 2.5,
       violation: 3.4,
       rejected: 2.6,
       hold: 2.5,
@@ -81,13 +82,14 @@ function play(on: boolean) {
 }
 function header() {
   if (!ep) return;
+  const planner = ep.controller === "azure" ? "LLM orchestrator" : "Local planner";
   put(
     "source",
     waiting
-      ? "Orchestrator is planning…"
+      ? planner + " is planning…"
       : streaming
-        ? "Live run"
-        : asset ? "Recorded model run" : ep.outcome ? "Run complete" : "Stopped",
+        ? "Live · " + planner
+        : asset ? "Recorded model run" : ep.outcome ? "Saved run · " + planner : "Stopped",
   );
   el("source").classList.toggle("live", streaming);
   el("stop").hidden = !streaming;
@@ -188,7 +190,7 @@ function explain(e: DepotEvent, event: DepotEvent) {
       ? "model"
       : accepted || rejected || kind === "hold"
         ? "verify"
-        : kind === "order" || fault
+        : kind === "order" || kind === "observation" || fault
           ? "state"
           : "execute";
   for (const element of el("pipeline").querySelectorAll<HTMLElement>(
@@ -231,16 +233,12 @@ function explain(e: DepotEvent, event: DepotEvent) {
   } else if (reading) {
     title =
       pendingRevision > 1 ? "Read what changed." : "What can each body do?";
-    graphTitle =
-      pendingRevision > 1
-        ? "Facts after the fault"
-        : "Facts available to the orchestrator";
-    if (local) graphTitle = "State sent to the planner";
+    graphTitle = pendingRevision > 1 ? "Facts after the fault" : "Eligible robots";
     const opts = ctx?.operators ?? {},
       key = yard ? "47/repair" : "repair";
     if (pendingRevision > 1) {
       reason = obstacle?.reason ??
-        "The orchestrator reads the failed tool, the available equipment and the jobs that still have valid assignments.";
+        "The " + author.toLowerCase() + " reads the failed tool, the available equipment and the jobs that still have valid assignments.";
       const choices = Object.keys(opts[key]?.eligible_and_approach ?? {});
       const issue = previousFault?.issues?.[0];
       detail =
@@ -255,7 +253,7 @@ function explain(e: DepotEvent, event: DepotEvent) {
     } else {
       reason = yard
         ? "One graph read gathers the active orders, their goals and the robots eligible in each bay."
-        : "Relate stores the starting scene, the goal and each body’s capabilities. The orchestrator reads which arm can reach the shelf and which courier fits the hatch.";
+        : "Relate returns which arm can reach the shelf and which courier fits through the hatch with the bag.";
       detail = yard
         ? (ctx?.goal ?? detail)
         : "Holder: " +
@@ -272,8 +270,7 @@ function explain(e: DepotEvent, event: DepotEvent) {
     title =
       pendingRevision > 1
         ? "A plan for the remaining jobs."
-        : "The orchestrator proposes a plan.";
-    if (local && pendingRevision === 1) title = "The planner proposes a plan.";
+        : "The " + author.toLowerCase() + " proposes a plan.";
     reason =
       pendingRevision > 1
         ? "The " + author.toLowerCase() + " submits the remaining jobs. The validator checks them against the updated graph."
@@ -291,8 +288,8 @@ function explain(e: DepotEvent, event: DepotEvent) {
         : "Robots selected by the " + author);
     if (!steps.length) {
       title = "The planner requests a hold.";
-      reason = obstacle?.reason ?? "The planner found no plan that meets every departure condition.";
-      detail = "The validator checks whether any feasible route to departure remains.";
+      reason = obstacle?.reason ?? "The planner found no complete plan with the eligible robots in this graph read.";
+      detail = "The validator checks that conclusion against the same action contracts and candidates.";
     }
   } else if (accepted) {
     title =
@@ -333,7 +330,7 @@ function explain(e: DepotEvent, event: DepotEvent) {
         : e.title;
     if (rejected)
       reason = probeMismatch
-        ? "The mechanic’s probe fits a test socket. No robot can repair this fork, so the orchestrator gets another attempt."
+        ? "The mechanic’s probe fits a test socket. No robot can repair this fork, so the validator asks for another proposal."
         : event.feedback?.counterexample ?? "The validator returns the failed check to the agent for another proposal.";
     graphTitle = rejected ? "Rejected proposal" : "Impact on the stored plan";
     evidence = rejected ? "Why the plan failed" : "Effect on the plan";
@@ -344,7 +341,7 @@ function explain(e: DepotEvent, event: DepotEvent) {
         " jobs affected. " +
         (kind === "fork fault"
           ? "The delivery slip can still be signed."
-          : "The orchestrator will read the updated conditions.");
+          : "The " + author.toLowerCase() + " will read the updated conditions.");
       reason =
         yard && kind === "fork fault"
           ? "Jack’s carriage went offline. The marked loads need that carriage, and departure depends on those loads."
@@ -356,6 +353,10 @@ function explain(e: DepotEvent, event: DepotEvent) {
       title = obstacle.title;
       reason = obstacle.reason;
     }
+  } else if (kind === "observation" && event.observation) {
+    graphTitle = "Current plan still valid";
+    evidence = "Observed change";
+    detail = event.observation.fact + " · " + event.observation.before + " → " + event.observation.after;
   } else if (kind === "hold") {
     title = "The train is held.";
     reason = obstacle?.reason ?? reason;
@@ -427,8 +428,11 @@ function explain(e: DepotEvent, event: DepotEvent) {
   }
   if (kind === "assignment" && !yard) {
     if (e.op === "manifest") {
-      title = "Signing is still possible.";
-      reason = "The forklift’s scanner works independently of its broken fork.";
+      const signer = e.actors[0];
+      title = "Sign the waybill.";
+      reason = signer + " uses its scanner to sign the delivery slip.";
+      if (signer === "Jack" && frame.fork_online === false)
+        reason += " The scanner still works while the fork is offline.";
     }
     if (e.op === "repair") {
       title = "Repair the fork.";
@@ -473,13 +477,15 @@ function explain(e: DepotEvent, event: DepotEvent) {
           ? "Robot → MOUNTS → Instrument → FITS → Interface"
           : "Robot → INSTANCE_OF → Embodiment → HAS_SKILL → Skill"
         : plan
-          ? "propose_dag(steps)  ·  op / actor / after"
+          ? (local ? "Local proposal" : "propose_dag(steps)") + "  ·  op / actor / after"
           : rejected
-            ? "propose_dag → counterexample → revised proposal"
+            ? "Proposal → counterexample → revised proposal"
             : accepted
               ? rev > 1
                 ? "PlanRevision → REVISES → PlanRevision"
                 : "PlanRevision → INCLUDES → Action → ASSIGNED_TO → Robot"
+              : kind === "observation"
+                ? "Event → AT_REVISION → PlanRevision"
               : kind === "hold"
                 ? "Release train → REQUIRES → current world facts"
                 : fault
@@ -501,8 +507,8 @@ function explain(e: DepotEvent, event: DepotEvent) {
     "raw",
     JSON.stringify(
       {
-        read_dispatch_graph: ctx,
-        propose_dag: proposal?.proposal ?? currentDecision?.proposal,
+        [local ? "graph_read" : "read_dispatch_graph"]: ctx,
+        [local ? "local_proposal" : "propose_dag"]: proposal?.proposal ?? currentDecision?.proposal,
         accepted_revision: currentDecision?.planGraph?.revision,
         bindings: currentDecision?.bindings,
         feedback: event.feedback,
@@ -618,7 +624,6 @@ function install(data: Episode, file: string) {
           (data.scenario.service_kit === "probe" ? " · inspection probe" : ""),
   );
   el<HTMLButtonElement>("guide-open").disabled = false;
-  stage.composition(false);
   stage.load(data);
   bookmark();
   header();
@@ -647,7 +652,7 @@ function jump(name: string | null) {
   }
   if (name === "fault")
     return (
-      (ep.events.find((e) => ["fork fault", "violation"].includes(e.kind))
+      (ep.events.find((e) => ["fork fault", "violation", "observation"].includes(e.kind))
         ?.tick ?? 0) + 0.6
     );
   if (name === "replan")
@@ -690,29 +695,39 @@ async function presentSetup(data: Episode, show: () => void) {
     }
   } else show();
 }
-async function reel(file: string, at: string | null) {
+async function openReplay(source: "reel" | "run", id: string, at: string | null = null) {
   const token = cancel();
   try {
-    const r = await fetch("/api/recordings/" + file, {
+    const base = source === "run" ? "/api/episodes/" : "/api/recordings/";
+    const r = await fetch(base + encodeURIComponent(id), {
       signal: token.signal,
       cache: "no-cache",
     });
-    if (!r.ok) throw Error("The recorded episode could not be opened.");
+    if (!r.ok) throw Error(source === "run"
+      ? "This run could not be opened on this station. Choose a recording or start a new run in Run options."
+      : "The recorded episode could not be opened.");
     const data = await r.json();
     if (active !== token) return;
     const show = () => {
       if (token !== active) return;
-      install(data, file);
+      install(data, source === "reel" ? id : "");
       seek(jump(at));
       play(false);
     };
     await presentSetup(data, show);
     if (token !== active) return;
-    const url = new URLSearchParams({ reel: file });
+    const url = new URLSearchParams({ [source]: id });
     if (at) url.set("at", at);
     history.replaceState(null, "", "?" + url);
   } catch (e) {
-    if (token === active) put("status", (e as Error).message);
+    if (token === active) {
+      if (!ep) {
+        put("source", "Run unavailable");
+        put("line", "Choose a dispatch.");
+        put("narration", "Run options includes the three recorded experiments and settings for a new one.");
+      }
+      put("status", (e as Error).message);
+    }
   }
 }
 type Packet =
@@ -725,6 +740,7 @@ async function live() {
   guide.finish();
   const token = cancel(),
     fault = el<HTMLSelectElement>("fault").value,
+    kit = el<HTMLSelectElement>("kit"),
     setup = el<HTMLSelectElement>("station").value;
   project.close();
   streaming = true;
@@ -744,7 +760,7 @@ async function live() {
           mission: setup === "custom" ? "yard" : setup,
           ...(setup === "custom" ? {fleet: readFleet()} : {}),
           seed: Number(el<HTMLInputElement>("seed").value),
-          service_kit: el<HTMLSelectElement>("kit").value,
+          service_kit: kit.value,
           mail_fault: fault === "none" ? null : fault,
           fork_fault: false,
           jam: true,
@@ -752,11 +768,11 @@ async function live() {
         }),
       },
     );
-    if (
-      !response.ok ||
-      !response.body ||
-      !response.headers.get("content-type")?.includes("ndjson")
-    )
+    if (!response.ok && response.headers.get("content-type")?.includes("application/json")) {
+      const {detail} = await response.json();
+      throw Error(typeof detail === "string" ? detail : "The station could not start this setup. Check the fleet and map seed.");
+    }
+    if (!response.ok || !response.body || !response.headers.get("content-type")?.includes("ndjson"))
       throw Error("Fresh runs require the local Moonmail server.");
     const accept = async (p: Packet) => {
       if (active !== token) return;
@@ -788,6 +804,7 @@ async function live() {
         ep.frames = p.episode.frames;
         ep.events = p.episode.events;
         ep.outcome = p.episode.outcome;
+        history.replaceState(null, "", "?" + new URLSearchParams({ run: ep.id }));
         header();
         bookmark();
         seek(t);
@@ -974,7 +991,7 @@ el("proof").onclick = () => {
     ? "departure"
     : selected?.issues?.length || selected?.kind === "fork fault" || heldAfterFault
       ? "fault"
-      : selected?.kind === "read" ? "candidates" : "facts";
+      : selected?.kind === "read" || selected?.kind === "hold" ? "candidates" : "facts";
   void inspectStore();
 };
 function updateRunHints() {
@@ -982,7 +999,10 @@ function updateRunHints() {
   const custom = station.value === "custom";
   const fleet = readFleet();
   el("fleet-fields").hidden = !custom;
-  el<HTMLSelectElement>("kit").disabled = custom && fleet.mechanics === 0;
+  const kit = el<HTMLSelectElement>("kit");
+  kit.querySelector<HTMLOptionElement>('[value="off"]')!.textContent = custom ? "No tool mounted" : "No mechanic";
+  kit.disabled = custom && fleet.mechanics === 0;
+  if (kit.disabled) kit.value = "off";
   const condition = el<HTMLSelectElement>("fault");
   const slip = condition.querySelector<HTMLOptionElement>('[value="forks"]')!;
   slip.disabled = custom && fleet.forklifts === 0;
@@ -1026,10 +1046,7 @@ document.querySelectorAll<HTMLButtonElement>("[data-reel]").forEach(
     (b.onclick = () => {
       project.close();
       touring = false;
-      void reel(
-        b.dataset.reel!,
-        null,
-      );
+      void openReplay("reel", b.dataset.reel!);
     }),
 );
 el("map").onclick = () => {
@@ -1109,7 +1126,7 @@ function animate(ms: number) {
       play(false);
       if (touring && asset === "post") {
         touring = false;
-        void reel("yard", null).then(() => {
+        void openReplay("reel", "yard").then(() => {
           if (asset === "yard") {
             holdHere();
             play(true);
@@ -1121,14 +1138,12 @@ function animate(ms: number) {
   requestAnimationFrame(animate);
 }
 async function start() {
-  await reel(
-    original === "yard"
-      ? "yard"
-      : original === "post-probe" || original === "probe"
-        ? "post-probe"
-        : "post",
-    parameters.get("at"),
-  );
+  const run = parameters.get("run"), reel = parameters.get("reel");
+  if (run !== null) await openReplay("run", run, parameters.get("at"));
+  else {
+    const name = reel === "yard" ? "yard" : reel === "post-probe" || reel === "probe" ? "post-probe" : "post";
+    await openReplay("reel", name, parameters.get("at"));
+  }
   if (ep && !project.open && !sources.open && !playing && !guide.active)
     guide.offer(parameters);
   try {
