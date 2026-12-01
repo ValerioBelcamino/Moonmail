@@ -8,6 +8,8 @@ from typing import Literal
 
 import relate
 
+from .inspection import equipment_notes
+
 # Windows requires readers to close the current checkpoint before it can be replaced.
 live_checkpoint_lock = Lock()
 
@@ -83,6 +85,7 @@ def inspect_store(path: Path, question: Question, tick: int | None = None):
         )
         rows = db.execute(query, bindings).fetchall()
     event_tick = None
+    notes = {}
     if question in {"facts", "actions", "candidates"} and rows:
         event = json.loads(rows[0]["data"])
         event_tick = event["tick"]
@@ -98,6 +101,12 @@ def inspect_store(path: Path, question: Question, tick: int | None = None):
             ]
         else:
             context = event["modelInput"]
+            notes = equipment_notes(context)
+            equipment = {
+                op: description
+                for routes in context.get("loading_equipment_by_required_cargo", {}).values()
+                for op, description in routes.items()
+            }
             rows = []
             for op, spec in context["operators"].items():
                 guards = [
@@ -111,9 +120,11 @@ def inspect_store(path: Path, question: Question, tick: int | None = None):
                         "candidates": ", ".join(sorted(spec["eligible_and_approach"]))
                         or "None",
                         "unmet_at_read": ", ".join(guards) or "All guards met",
+                        **({"loading_equipment": equipment.get(op, "—")} if equipment else {}),
                     }
                 )
     return {
+        **({"equipment_notes": notes} if notes else {}),
         "database": "episode.rl" if path.name.startswith(".live-") else path.name,
         "query": query,
         "bindings": bindings,

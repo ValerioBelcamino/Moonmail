@@ -12,7 +12,7 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 1
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | pick up, hand off, cross hatch, load coach, confirm delivery | pick up, hand off, cross hatch, load coach, confirm delivery |
 | Validator | Accepted | Accepted |
@@ -24,7 +24,7 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 2
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | pick up, hand off, cross hatch, load coach, confirm delivery | pick up, hand off, cross hatch, load coach, confirm delivery |
 | Validator | Accepted | Accepted |
@@ -36,7 +36,7 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 3
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | pick up, hand off, cross hatch, load coach, confirm delivery | pick up, hand off, cross hatch, load coach, confirm delivery |
 | Validator | Accepted | Accepted |
@@ -48,7 +48,7 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ## What the planners could see
 
-[Full-state input](flat-input.json) · [Relate input](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
+[Full-state prompt](flat-input.json) · [Graph-selected context](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
 
 <details>
 <summary>Delivery routes (3 rows)</summary>

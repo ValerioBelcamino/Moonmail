@@ -156,9 +156,8 @@ function explain(e: DepotEvent, event: DepotEvent) {
     pendingRevision = event.targetRevision ?? rev;
   const history = data.events.filter((x) => x.seq <= event.seq),
     input = history.filter((x) => x.kind === "read").at(-1);
-  const proposal = history
-    .filter((x) => x.kind === "proposal" && x.seq > (input?.seq ?? -1))
-    .at(-1);
+  const attempts = history.filter((x) => x.kind === "proposal" && x.seq > (input?.seq ?? -1));
+  const proposal = attempts.at(-1);
   const ctx = input?.modelInput,
     count = event.planGraph?.nodes.length ?? 0,
     frame = data.frames[Math.floor(t)];
@@ -241,7 +240,7 @@ function explain(e: DepotEvent, event: DepotEvent) {
     graphTitle = "Initial station state";
   } else if (reading) {
     title =
-      pendingRevision > 1 ? "Read what changed." : "What can each body do?";
+      pendingRevision > 1 ? "Which jobs can still run?" : "Which robots can do each job?";
     graphTitle = pendingRevision > 1 ? "Facts after the fault" : "Eligible robots";
     const opts = ctx?.operators ?? {},
       key = yard ? "47/repair" : "repair";
@@ -302,14 +301,14 @@ function explain(e: DepotEvent, event: DepotEvent) {
     }
   } else if (accepted) {
     title =
-      rev === 1 ? "Which assignments pass?" : "Reuse the surviving actions.";
+      rev === 1 ? "Plan approved" : "Revised plan approved";
     const added = event.new?.length ?? 0,
       kept = count - added;
     reason =
       rev === 1
         ? "The validator uses Z3 to check robot abilities and the order of the jobs. Relate stores the accepted assignments."
         : yard
-          ? `This revision reuses ${kept} original actions and adds ${added}. Follow the new prerequisites into the shared departure.`
+          ? `This revision keeps ${kept} actions and adds ${added}. The train still waits for each bag to be loaded and signed for.`
           : event.new?.includes("repair")
             ? "The mechanic’s driver fits the collar. The new load waits for that repair, and the existing signature action keeps its identity."
             : (e.reason ?? "The surviving actions keep their IDs.");
@@ -369,7 +368,7 @@ function explain(e: DepotEvent, event: DepotEvent) {
       reason = obstacle.reason;
     }
     if (kind === "fork fault" && recoveryTick !== undefined && signing) {
-      reason = "Jack was assigned to load the mailbag and sign its slip. Patch, the mechanic, brought a different tool in each recording.";
+      reason = "Skim can use the station hoist in both recordings. With the hex driver, Patch can also repair Jack’s forklift. Choose a tool to see which plan the dispatcher accepts.";
       detail = "Loading is blocked. Departure waits. " + signing.actor + " can still sign with the scanner (" + signing.uid + ").";
     }
   } else if (kind === "observation" && event.observation) {
@@ -478,13 +477,9 @@ function explain(e: DepotEvent, event: DepotEvent) {
   put("graph-title", graphTitle);
   put(
     "revision",
-    rejected
-      ? ""
-      : plan
-        ? "Draft " + pendingRevision
-        : rev
-          ? "Revision " + rev
-          : "",
+    plan || rejected
+      ? `Revision ${pendingRevision} · attempt ${attempts.length}`
+      : rev ? "Revision " + rev : "",
   );
   put("evidence-label", evidence);
   put("witness", detail);
@@ -949,7 +944,7 @@ function graphEndpoint() {
 }
 type GraphRequest = { question: string } | { statement: string };
 type GraphRows = { rows: Record<string, unknown>[]; truncated?: boolean };
-type EvidenceRows = GraphRows & { database: string; query: string; bindings: Record<string, number>; event_tick: number | null };
+type EvidenceRows = GraphRows & { database: string; query: string; bindings: Record<string, number>; event_tick: number | null; equipment_notes?: Record<string, string> };
 async function readGraph<Result extends GraphRows>(request: GraphRequest, tick: number): Promise<Result> {
   if (replaySite) {
     const worker = new Worker(new URL("./replay-worker.js", document.baseURI), { type: "module" });
@@ -1008,7 +1003,13 @@ async function inspectStore() {
     put("store-query", result.query + (Object.keys(result.bindings).length ? "\n\nParameters  " + JSON.stringify(result.bindings) : ""));
     const at = result.event_tick == null ? "" : " · " + (question === "candidates" ? "planning read" : "graph commit") + " at step " + result.event_tick;
     put("store-status", result.rows.length ? result.rows.length + (result.rows.length === 1 ? " row" : " rows") + " from " + result.database + at : "No matching rows by step " + tick + ".");
-    fillTable(table, result.rows);
+    const rows = question === "candidates" ? result.rows.map(row => ({
+      action: row.operation,
+      eligible_robots: row.candidates,
+      missing_preconditions: row.unmet_at_read === "All guards met" ? "None" : row.unmet_at_read,
+      ...(typeof row.loading_equipment === "string" && { equipment: result.equipment_notes?.[String(row.operation)] ?? row.loading_equipment }),
+    })) : result.rows;
+    fillTable(table, rows);
   } catch (error) {
     if (request === queryRequest) put("store-status", (error as Error).message);
   }
@@ -1219,7 +1220,7 @@ async function start() {
     el("options").hidden = true;
     const fullStation = el<HTMLAnchorElement>("narrated");
     fullStation.href = "https://github.com/ValerioBelcamino/Moonmail#run-it";
-    fullStation.textContent = "Run the full station";
+    fullStation.textContent = "Local setup instructions";
     await openReplay("reel", reel === "post-probe" ? reel : "post", parameters.get("at") ?? "fault");
     return;
   }

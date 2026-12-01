@@ -27,78 +27,88 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 1
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | 4 × sign, repair carriage, 4 × load coach, 2 × cross hatch, release train | repair carriage, 4 × load coach, 4 × sign, 2 × cross hatch, release train |
-| Bag 74 load waits for | Ready now | Ready now |
-| Validator | Rejected. 52/cross supplies no precondition of depart. Keep the branches independent. | Accepted |
-| Draft 2 | 4 × sign, repair carriage, 4 × load coach, 2 × cross hatch, release train | — |
-| Bag 74 load waits for | Ready now | — |
-| Validator | Accepted | — |
-| Executed assignments for Bag 47 | Patch · sign, Patch · repair carriage | Patch · repair carriage, Patch · sign |
+| Bag 74 load waits for | No prerequisite proposed | No prerequisite proposed |
+| Validator | Accepted | Accepted |
+| Executed assignments for Bag 47 | Patch · sign, Patch · repair carriage, Jack · load coach | Patch · repair carriage, Patch · sign, Jack · load coach |
 | Final facts | Signal green · 6/6 aboard · 6/6 signed | Signal green · 6/6 aboard · 6/6 signed |
 | Expected outcome reached | Yes | Yes |
-| Total tokens | 9,743 | 10,331 |
-| Model time / validator time | 13.55 s / 13 ms | 9.98 s / 8 ms |
+| Total tokens | 5,317 | 10,331 |
+| Model time / validator time | 11.67 s / 11 ms | 9.98 s / 8 ms |
 | Evidence | [Raw trace](relate-1.json) · [Final Relate file, gzip](relate-1.rl.gz) | [Raw trace](flat-1.json) · [Final Relate file, gzip](flat-1.rl.gz) |
 
 ### Trial 2
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
-| Draft 1 | repair carriage, 4 × load coach, 4 × sign, 2 × cross hatch, release train | repair carriage, 4 × load coach, 4 × sign, 2 × cross hatch, release train |
-| Bag 74 load waits for | Ready now | cross hatch (Bag 74) |
-| Validator | Accepted | Rejected. 47/load names a predecessor outside this proposal. |
-| Draft 2 | — | repair carriage, 4 × load coach, 4 × sign, 2 × cross hatch, release train |
-| Bag 74 load waits for | — | Ready now |
-| Validator | — | Accepted |
-| Executed assignments for Bag 47 | Patch · repair carriage, Patch · sign | Patch · repair carriage, Patch · sign |
+| Draft 1 | repair carriage, 4 × load coach, 3 × cross hatch, 4 × sign, release train | repair carriage, 4 × load coach, 4 × sign, 2 × cross hatch, release train |
+| Bag 74 load waits for | cross hatch (Bag 74) | cross hatch (Bag 74) |
+| Validator | Rejected. Preserve the existing predecessors of 74/load. | Rejected. 47/load names a predecessor outside this proposal. |
+| Draft 2 | repair carriage, 4 × load coach, 2 × cross hatch, 4 × sign, release train | repair carriage, 4 × load coach, 4 × sign, 2 × cross hatch, release train |
+| Bag 74 load waits for | No prerequisite proposed | No prerequisite proposed |
+| Validator | Accepted | Accepted |
+| Executed assignments for Bag 47 | Patch · repair carriage, Patch · sign, Jack · load coach | Patch · repair carriage, Patch · sign, Jack · load coach |
 | Final facts | Signal green · 6/6 aboard · 6/6 signed | Signal green · 6/6 aboard · 6/6 signed |
 | Expected outcome reached | Yes | Yes |
-| Total tokens | 4,900 | 20,618 |
-| Model time / validator time | 10.76 s / 18 ms | 13.70 s / 8 ms |
+| Total tokens | 10,523 | 20,618 |
+| Model time / validator time | 18.58 s / 18 ms | 13.70 s / 8 ms |
 | Evidence | [Raw trace](relate-2.json) · [Final Relate file, gzip](relate-2.rl.gz) | [Raw trace](flat-2.json) · [Final Relate file, gzip](flat-2.rl.gz) |
 
 ### Trial 3
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
-| Draft 1 | 4 × sign, repair carriage, 4 × load coach, 2 × cross hatch, release train | repair carriage, 4 × load coach, 4 × sign, 2 × cross hatch, release train |
-| Bag 74 load waits for | Ready now | cross hatch (Bag 74) |
-| Validator | Rejected. 47/load names a predecessor outside this proposal. | Rejected. 47/load names a predecessor outside this proposal. |
-| Draft 2 | 4 × sign, repair carriage, 4 × load coach, 2 × cross hatch, release train | repair carriage, 4 × load coach, 4 × sign, 2 × cross hatch, release train |
-| Bag 74 load waits for | Ready now | Ready now |
+| Draft 1 | repair carriage, 4 × load coach, 4 × sign, 2 × cross hatch, release train | repair carriage, 4 × load coach, 4 × sign, 2 × cross hatch, release train |
+| Bag 74 load waits for | No prerequisite proposed | cross hatch (Bag 74) |
+| Validator | Rejected. 52/cross supplies no precondition of depart. Keep the branches independent. | Rejected. 47/load names a predecessor outside this proposal. |
+| Draft 2 | repair carriage, 4 × load coach, 4 × sign, 2 × cross hatch, release train | repair carriage, 4 × load coach, 4 × sign, 2 × cross hatch, release train |
+| Bag 74 load waits for | No prerequisite proposed | No prerequisite proposed |
 | Validator | Accepted | Accepted |
-| Executed assignments for Bag 47 | Patch · sign, Patch · repair carriage | Patch · repair carriage, Patch · sign |
+| Executed assignments for Bag 47 | Patch · repair carriage, Patch · sign, Jack · load coach | Patch · repair carriage, Patch · sign, Jack · load coach |
 | Final facts | Signal green · 6/6 aboard · 6/6 signed | Signal green · 6/6 aboard · 6/6 signed |
 | Expected outcome reached | Yes | Yes |
-| Total tokens | 9,839 | 20,626 |
-| Model time / validator time | 15.35 s / 8 ms | 13.42 s / 8 ms |
+| Total tokens | 10,315 | 20,626 |
+| Model time / validator time | 12.06 s / 13 ms | 13.42 s / 8 ms |
 | Evidence | [Raw trace](relate-3.json) · [Final Relate file, gzip](relate-3.rl.gz) | [Raw trace](flat-3.json) · [Final Relate file, gzip](flat-3.rl.gz) |
 
 ### Trial 4
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
-| Draft 1 | 4 × sign, repair carriage, 4 × load coach, 3 × cross hatch, release train | repair carriage, 4 × load coach, 4 × sign, 2 × cross hatch, release train |
-| Bag 74 load waits for | cross hatch (Bag 74) | Ready now |
-| Validator | Rejected. 47/load names a predecessor outside this proposal. | Accepted |
-| Draft 2 | 4 × sign, repair carriage, 4 × load coach, 3 × cross hatch, release train | — |
-| Bag 74 load waits for | cross hatch (Bag 74) | — |
-| Validator | Rejected. Preserve the existing predecessors of 74/load. | — |
-| Draft 3 | 4 × sign, repair carriage, 4 × load coach, 2 × cross hatch, release train | — |
-| Bag 74 load waits for | Ready now | — |
+| Draft 1 | 4 × sign, repair carriage, 4 × load coach, 3 × cross hatch, pick up, hand off, release train | repair carriage, 4 × load coach, 4 × sign, 2 × cross hatch, release train |
+| Bag 74 load waits for | cross hatch (Bag 74) | No prerequisite proposed |
+| Validator | Rejected. Preserve the existing predecessors of 74/load. | Accepted |
+| Draft 2 | 4 × sign, repair carriage, 4 × load coach, 2 × cross hatch, release train | — |
+| Bag 74 load waits for | No prerequisite proposed | — |
 | Validator | Accepted | — |
-| Executed assignments for Bag 47 | Patch · sign, Patch · repair carriage | Patch · repair carriage, Patch · sign |
+| Executed assignments for Bag 47 | Patch · sign, Patch · repair carriage, Jack · load coach | Patch · repair carriage, Patch · sign, Jack · load coach |
 | Final facts | Signal green · 6/6 aboard · 6/6 signed | Signal green · 6/6 aboard · 6/6 signed |
 | Expected outcome reached | Yes | Yes |
-| Total tokens | 15,113 | 10,306 |
-| Model time / validator time | 18.47 s / 13 ms | 14.37 s / 17 ms |
+| Total tokens | 10,651 | 10,306 |
+| Model time / validator time | 16.29 s / 13 ms | 14.37 s / 17 ms |
 | Evidence | [Raw trace](relate-4.json) · [Final Relate file, gzip](relate-4.rl.gz) | [Raw trace](flat-4.json) · [Final Relate file, gzip](flat-4.rl.gz) |
 
 ## What the planners could see
 
-[Full-state input](flat-input.json) · [Relate input](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
+[Full-state prompt](flat-input.json) · [Graph-selected context](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
+
+<details>
+<summary>Loading routes supplied to the graph-informed planner</summary>
+
+| Bag | Loading action | Equipment at the checkpoint |
+| --- | --- | --- |
+| 47 | load coach | Jack’s forks are offline. Patch can repair them. Patch’s hex driver fits the carriage’s hex collar. |
+| 47 | use station hoist | Skim can use the station hoist for Coach A. |
+| 52 | load coach | Fern’s forks are online. |
+| 52 | use station hoist | The station hoist does not reach Coach B. |
+| 74 | load coach | Fern’s forks are online. |
+| 74 | use station hoist | The station hoist does not reach Coach D. |
+| 81 | load coach | Fern’s forks are online. |
+| 81 | use station hoist | The station hoist does not reach Coach E. |
+
+</details>
 
 <details>
 <summary>Loading carriages at the checkpoint (6 rows)</summary>
@@ -138,7 +148,7 @@ MATCH (r:Robot)-[:MOUNTS]->(i:Instrument)-[:FITS]->(port:Interface),
 </details>
 
 <details>
-<summary>Connected hoist (1 rows)</summary>
+<summary>Connected hoist (1 row)</summary>
 
 ```cypher
 MATCH (l:LoadingLift)-[:FEEDS]->(c:Station)<-[:DELIVER_TO]-(o:Order),
@@ -176,9 +186,9 @@ Parameters · `{"event": 1}`
 | Decision | Local reference |
 | --- | --- |
 | Draft 1 | repair carriage, 4 × load coach, 4 × sign, 2 × cross hatch, release train |
-| Bag 74 load waits for | Ready now |
+| Bag 74 load waits for | No prerequisite proposed |
 | Validator | Accepted |
-| Executed assignments for Bag 47 | Patch · repair carriage, Patch · sign |
+| Executed assignments for Bag 47 | Patch · repair carriage, Patch · sign, Jack · load coach |
 | Final facts | Signal green · 6/6 aboard · 6/6 signed |
 | Expected outcome reached | Yes |
 | Evidence | [Raw trace](local-1.json) · [Final Relate file, gzip](local-1.rl.gz) |

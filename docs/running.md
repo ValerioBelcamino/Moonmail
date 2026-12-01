@@ -13,13 +13,13 @@ The first launch downloads dependencies. Both launchers serve the built frontend
 
 ## Replay a model decision
 
-[Try the breakdown in your browser](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=fault) or [open it on a running local station](http://127.0.0.1:8041/?reel=post&at=fault). The two one-order recordings pause at the fork failure. Choose **Hex driver** or **Inspection probe** beside the graph to play from that moment with Patch’s selected tool. You can try the other path during recovery or after departure. The fork marker beneath the timeline returns to the choice. Each recording has its own graph, and both reuse the original signing action. Playback makes no LLM calls.
+[Replay a forklift failure in your browser](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=fault) or [open it on a running local station](http://127.0.0.1:8041/?reel=post&at=fault). Both recordings pause when Jack’s forklift fails. Patch is the mechanic. Choose **Hex driver** or **Inspection probe** beside the graph to play from that moment with Patch’s selected tool. You can try the other path during recovery or after departure. The fork marker beneath the timeline returns to the choice. Each recording has its own graph, and both reuse the original signing action. Playback makes no LLM calls.
 
 1. **Quick guide** points to the controls one at a time. Click the highlighted button to use it. **Skip guide** or Escape dismisses the hints, and **Quick guide** restarts them at your current step. **Play** follows a recorded dispatch. **Next event** advances one decision and the timeline lets you revisit any step.
 2. **Robot bodies** shows a selected robot’s chassis, skills and equipment. Select Jack and compare the carriage before and after the collar slip. **Dispatch graph** returns to the plan.
-3. **Query graph** pauses the viewer. Choose a question and expand **Show Cypher and parameters**. World facts and action status come from the last graph commit at or before the playhead. Candidate rows come from the most recent planning read. Capabilities describe the chassis. The dispatch still checks the current equipment, job and preconditions. During a live run the backend can continue while you inspect an earlier step.
+3. **Query graph** pauses the viewer. Choose a question and expand **Show Cypher and parameters**. World facts and action status come from the last graph commit at or before the playhead. **Eligible robots and missing preconditions** shows the most recent planning read. In a live run, pause after the dispatcher reads a fork failure to see each outstanding bag’s loading equipment, repair options and hoist connection. The backend can continue while you inspect that step.
 4. **Write Cypher on the completed run** accepts your own read-only `MATCH … RETURN` query. Its example binds `$tick` to the playhead. The file includes the full execution history, so use a tick predicate when asking historical questions.
-5. Under the results, the event evidence includes the input, the proposed DAG and any validator feedback. The saved database includes the full run. [Jump to Jack’s fault](http://127.0.0.1:8041/?reel=post&at=fault) · [Jump to the probe rejection](http://127.0.0.1:8041/?reel=post-probe&at=rejected)
+5. Open **Planner input, proposal and feedback** to see what the model received, which jobs it proposed and why the validator accepted or rejected the draft. [Jump to Jack’s fault](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=fault) · [Jump to the probe rejection](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post-probe&at=rejected)
 
 ## Run a different fleet
 
@@ -33,13 +33,17 @@ Choose **Custom fleet** for one to three orders. Each active bay has room for on
 | --- | --- |
 | Two orders, two pickers, two couriers, one forklift, one mechanic with a driver. Choose **Lift collar slips**. | Both loads use Jack’s carriage. Inspect the fault, then the new dependencies on one compatible repair. |
 | Keep two orders but select one courier and **Clear run**. | Bag 52 has no low courier in its bay. The graph shows the missing candidate and the train stays at red. |
-| Select the **One order** preset. Run the collar slip with a driver, then a probe. | The tool changes the feasible recovery. The two bundled recordings also show how the LLM handled this comparison. |
+| Select the **One order** preset. Run the collar slip with a driver, then a probe. | The hoist reaches Coach B in both setups. Only the driver lets Patch repair Jack. The two bundled recordings also show how the LLM handled this comparison. |
 
-The map seed (0–9999) repeats starting positions. In the small depot it selects a shelf position and Skim’s starting tile. In the yard it selects one of two shelf positions per active bay. Different seeds can produce the same layout. **Hatch closes** and **Coach route withdrawn** create lasting holds when Bag 47 cannot reach a serving coach. [A held departure in the viewer](route-withdrawn.webp)
+The map seed (0–9999) repeats starting positions. In the small depot it selects a shelf position and Skim’s starting tile. In the yard it selects one of two shelf positions per active bay. Different seeds can produce the same layout. **Hatch closes** and **Coach route withdrawn** create lasting holds when Bag 47 cannot reach a serving coach.
+
+In this three-order run, Skim holds Bag 47 and no coach serves Northport. Open **Query graph** at the hold to inspect the missing route.
+
+![The three-order depot paused at a red signal, with the blocked load and train release highlighted.](route-withdrawn.webp)
 
 ## Connect your own LLM
 
-Copy [.env.example](../.env.example) to `.env.local` alongside `compose.yaml`. Set `MOONMAIL_AZURE_ENDPOINT` to your Azure OpenAI resource endpoint, `MOONMAIL_AZURE_API_KEY` to its key and `MOONMAIL_AZURE_MODEL` to the deployment name. The deployment must support the Responses API, tool calling and low reasoning effort. The local server reads these settings. Both Git and the Docker build context exclude the private file. [Microsoft’s endpoint guide](https://learn.microsoft.com/en-us/azure/ai-studio/ai-services/concepts/endpoints)
+The recorded planning benchmark used `gpt-6-luna` on Azure OpenAI. Copy [.env.example](../.env.example) to `.env.local` alongside `compose.yaml`. Set `MOONMAIL_AZURE_ENDPOINT` to your Azure OpenAI resource endpoint, `MOONMAIL_AZURE_API_KEY` to its key and `MOONMAIL_AZURE_MODEL` to the deployment name. The deployment must support the Responses API, tool calling and low reasoning effort. The local server reads these settings. Both Git and the Docker build context exclude the private file. [Microsoft’s endpoint guide](https://learn.microsoft.com/en-us/azure/ai-studio/ai-services/concepts/endpoints)
 
 Restart with **`docker compose up`** or **`uv run --locked --env-file .env.local -m moonmail`**. In **Run options → New run → Planner** choose **LLM orchestrator**, configure the fleet and start the run. The new proposals and retries use your deployment.
 

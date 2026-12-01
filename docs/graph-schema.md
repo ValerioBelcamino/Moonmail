@@ -86,7 +86,7 @@ The service records each draft and its verdict as a `ProposalAttempt`. An accept
 
 ## Inspect a run
 
-In the station, open **Query graph → Write Cypher on the completed run**. This query returns the distinct endpoint labels and relationship types present in that file. Different layouts instantiate different parts of the schema. A completed delivery has its final `HELD_BY` edge and the full chain of custody changes. [Open the station](http://127.0.0.1:8041/?guide=1)
+In the station, open **Query graph → Write Cypher on the completed run**. This query returns the distinct endpoint labels and relationship types present in that file. Different layouts instantiate different parts of the schema. A completed delivery has its final `HELD_BY` edge and the full chain of custody changes. [Open the guide on your local station](http://127.0.0.1:8041/?guide=1)
 
 ```cypher
 MATCH (source)-[r]->(target)

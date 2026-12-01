@@ -86,9 +86,9 @@
       },
       "effort": 2,
       "eligible_and_approach": {
+        "Ink": 0,
         "Patch": 2,
-        "Jack": 3,
-        "Ink": 0
+        "Jack": 3
       }
     },
     "47/repair": {
@@ -178,9 +178,9 @@
       },
       "effort": 2,
       "eligible_and_approach": {
+        "Ink": 4,
         "Patch": 4,
-        "Jack": 7,
-        "Ink": 4
+        "Jack": 7
       }
     },
     "52/load": {
@@ -257,9 +257,9 @@
       },
       "effort": 2,
       "eligible_and_approach": {
+        "Ink": 8,
         "Patch": 8,
-        "Jack": 11,
-        "Ink": 8
+        "Jack": 11
       }
     },
     "68/load": {

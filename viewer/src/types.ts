@@ -100,6 +100,7 @@ export interface DispatchInput {
   current_holder: string;
   destination: string;
   retained: Record<string, { actor: string; after: string[] }>;
+  loading_equipment_by_required_cargo?: Record<string, Record<string, string>>;
   instrument_interfaces: NonNullable<DepotEvent["service_interfaces"]>;
   operators: Record<
     string,

@@ -397,7 +397,7 @@
     <section class="slide deck night" aria-labelledby="components">
       <header class="mast"><span class="wordmark">Moonmail</span><span class="chapter">Architecture</span></header>
       <h2 id="components">How a dispatch runs</h2>
-      <p class="intro">The language model (LLM) reads the goal and eligible robots with <code>read_dispatch_graph</code>. It calls <code>propose_dag</code> to submit the remaining plan as a directed acyclic graph (DAG) of actions.</p>
+      <p class="intro">The large language model (LLM) reads the goal and eligible robots with <code>read_dispatch_graph</code>. It calls <code>propose_dag</code> to submit the remaining plan as a directed acyclic graph (DAG) of actions.</p>
       <div class="content">
         <svg id="dispatch-loop" class="chart" viewBox="0 0 1156 300" role="img" aria-label="Relate supplies facts to the LLM. The validator returns failed checks or commits an accepted plan. The executor reads ready jobs and writes their effects to Relate."></svg>
         <p class="note">The local symbolic planner searches backward from the goal. The LLM proposes the dependencies and can revise them after a failed check. Both use the same validator.</p>
@@ -483,8 +483,8 @@
 
     <section class="slide deck night" aria-labelledby="candidates">
       <header class="mast"><span class="wordmark">Moonmail</span><span class="chapter">Example · Assignment</span></header>
-      <h2 id="candidates">Only Jack can load. Jack or Patch can sign.</h2>
-      <p class="intro">The first graph read returns the eligible robots for each job. The LLM chooses from those candidates.</p>
+      <h2 id="candidates">One forklift, two eligible signers</h2>
+      <p class="intro">Only Jack can lift the tray with a forklift. At the start, either Jack or Patch can sign. The LLM chooses Jack for both jobs in this recording.</p>
       <div class="content">
         <div class="assignments">
           <figure>
@@ -497,11 +497,11 @@
             <table class="choices" aria-label="Eligible robots and the model’s actual nominations">
               <thead><tr><th scope="col">Job</th><th scope="col">Eligible in Relate</th><th scope="col">LLM choice</th></tr></thead>
               <tbody>
-                <tr><th scope="row">Load coach</th><td>Jack</td><td class="choice">Jack</td></tr>
+                <tr><th scope="row">Load by forklift</th><td>Jack</td><td class="choice">Jack</td></tr>
                 <tr><th scope="row">Sign waybill</th><td>Jack or Patch</td><td class="choice">Jack</td></tr>
               </tbody>
             </table>
-            <p class="explain">Only Jack mounts a fork carriage. Both chassis support the scanning skill that the post desk accepts.</p>
+            <p class="explain">Skim can also load via the station hoist. Using it is a separate action.</p>
           </div>
         </div>
       </div>
@@ -522,10 +522,10 @@
     <section class="slide deck night" aria-labelledby="replanning">
       <header class="mast"><span class="wordmark">Moonmail</span><span class="chapter">Fault tolerance</span></header>
       <h2 id="replanning">How the dispatcher replans after a fault</h2>
-      <p class="intro">The executor records the changed fact in Relate. The dispatcher identifies jobs that lose a required condition and the pending jobs that depend on them.</p>
+      <p class="intro">The executor records the fault in Relate. The dispatcher follows the affected jobs and keeps the independent assignments. For each bag still to load, the LLM sees which carriage can serve it, who can repair it and whether the hoist reaches its coach.</p>
       <div class="content">
         <svg id="fault-loop" class="chart" viewBox="0 0 1156 244" role="img" aria-label="The LLM reads updated facts and retained assignments. The validator checks its new proposal. An accepted revision is stored in Relate. A failed check goes back to the LLM."></svg>
-        <p class="note">The executor resumes from the accepted revision. Completed jobs keep their history. If no valid plan reaches the goal, the dispatcher holds the mission.</p>
+        <p class="note">The symbolic planner must confirm a hold. Four invalid proposals for a feasible delivery count as a planning failure.</p>
       </div>
       <footer class="folio"><a href="https://github.com/ValerioBelcamino/Moonmail/blob/main/docs/architecture.md#how-a-dispatch-recovers">How fault detection and replanning work</a><span class="page"></span></footer>
     </section>
@@ -551,7 +551,7 @@
     <section class="slide deck" aria-labelledby="recoveries">
       <header class="mast"><span class="wordmark">Moonmail</span><span class="chapter">Fault example · Recovery</span></header>
       <h2 id="recoveries">The same fault has two verified recoveries</h2>
-      <p class="intro">The LLM reads the updated graph. The two recordings have the same order and fault. Only Patch’s mounted instrument differs.</p>
+      <p class="intro">The LLM reads the updated graph. The two recordings have the same order and fault. The hoist reaches Coach B in both runs. Patch can also repair the forklift with the hex driver.</p>
       <div class="content">
         <div class="recovery-comparison">
           <div class="recovery-row">
@@ -664,19 +664,19 @@
     </section>
     <section class="slide deck night benchmark" aria-labelledby="benchmark">
       <header class="mast"><span class="wordmark">Moonmail</span><span class="chapter">Planning benchmark</span></header>
-      <h2 id="benchmark">Median time in model calls fell by 21.6%</h2>
-      <p class="intro">At 20 dispatch checkpoints, the same LLM received either the full depot state or Relate’s eligible robots and surviving work. Both inputs had the same validator and four-draft limit.</p>
+      <h2 id="benchmark">Graph-selected facts improved first-draft accuracy</h2>
+      <p class="intro">At 20 checkpoints, the same LLM read either the full depot state or the facts Relate selected for the decision. Both used the same validator. After a rejection, each received the reason its own proposal failed.</p>
       <div class="content">
         <table class="choices" aria-label="Planning time, token use and correct decisions across 68 trials per input">
-          <thead><tr><th scope="col">Across 68 paired trials</th><th scope="col">Full-state prompt</th><th scope="col">Moonmail with Relate</th></tr></thead>
+          <thead><tr><th scope="col">Across 68 paired trials</th><th scope="col">Full-state prompt</th><th scope="col">Graph-selected context</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Median time in model calls per trial</th><td>10.09 s</td><td class="choice">7.91 s</td></tr>
-            <tr><th scope="row">Total model tokens</th><td>771,336</td><td class="choice">344,864 (55.3% fewer)</td></tr>
-            <tr><th scope="row">Correct on the first draft</th><td>33 / 68</td><td class="choice">52 / 68</td></tr>
-            <tr><th scope="row">Correct within four drafts</th><td>65 / 68</td><td class="choice">68 / 68</td></tr>
+            <tr><th scope="row">Correct on the first draft</th><td>33 / 68</td><td class="choice">50 / 68</td></tr>
+            <tr><th scope="row">Correct within four drafts</th><td>65 / 68</td><td class="choice">65 / 68</td></tr>
+            <tr><th scope="row">Total model tokens</th><td>771,336</td><td class="choice">365,174 (52.7% fewer)</td></tr>
+            <tr><th scope="row">Median time in model calls per trial</th><td>10.09 s</td><td class="choice">8.13 s</td></tr>
           </tbody>
         </table>
-        <p class="explain">Time sums the read and proposal calls, including retries. A required hold counts as a correct decision.</p>
+        <p class="explain">Across 68 trials per input, the graph-selected prompt used 52.7% fewer tokens. Median time in model calls was 19.4% lower, including retries. Timing varies with service load.</p>
       </div>
       <footer class="folio"><a href="https://github.com/ValerioBelcamino/Moonmail/blob/main/benchmarks/results/README.md">Benchmark results and recorded decisions</a><span class="page"></span></footer>
     </section>

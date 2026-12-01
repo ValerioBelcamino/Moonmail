@@ -14,7 +14,7 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 1
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | sign, use station hoist, release train | use station hoist, sign, release train |
 | Validator | Accepted | Rejected. 47/hoist names a predecessor outside this proposal. |
@@ -23,44 +23,54 @@ Each row compares independent model calls on the same saved world. Drafts summar
 | Executed assignments for Bag 47 | Patch · sign, Skim · use station hoist | Skim · use station hoist, Patch · sign |
 | Final facts | Signal green · 1/1 aboard · 1/1 signed | Signal green · 1/1 aboard · 1/1 signed |
 | Expected outcome reached | Yes | Yes |
-| Total tokens | 1,792 | 6,811 |
-| Model time / validator time | 9.31 s / 4 ms | 21.03 s / 4 ms |
+| Total tokens | 1,771 | 6,811 |
+| Model time / validator time | 8.31 s / 15 ms | 21.03 s / 4 ms |
 | Evidence | [Raw trace](relate-1.json) · [Final Relate file, gzip](relate-1.rl.gz) | [Raw trace](flat-1.json) · [Final Relate file, gzip](flat-1.rl.gz) |
 
 ### Trial 2
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
-| Draft 1 | sign, use station hoist, release train | use station hoist, sign, release train |
-| Validator | Accepted | Rejected. 47/hoist names a predecessor outside this proposal. |
-| Draft 2 | — | use station hoist, sign, release train |
-| Validator | — | Accepted |
-| Executed assignments for Bag 47 | Patch · sign, Skim · use station hoist | Skim · use station hoist, Patch · sign |
+| Draft 1 | repair carriage, load coach, sign, release train | use station hoist, sign, release train |
+| Validator | Rejected. 47/repair has no eligible body in the graph | Rejected. 47/hoist names a predecessor outside this proposal. |
+| Draft 2 | use station hoist, sign, release train | use station hoist, sign, release train |
+| Validator | Accepted | Accepted |
+| Executed assignments for Bag 47 | Skim · use station hoist, Patch · sign | Skim · use station hoist, Patch · sign |
 | Final facts | Signal green · 1/1 aboard · 1/1 signed | Signal green · 1/1 aboard · 1/1 signed |
 | Expected outcome reached | Yes | Yes |
-| Total tokens | 1,780 | 6,792 |
-| Model time / validator time | 9.03 s / 4 ms | 10.65 s / 6 ms |
+| Total tokens | 3,749 | 6,792 |
+| Model time / validator time | 11.72 s / 27 ms | 10.65 s / 6 ms |
 | Evidence | [Raw trace](relate-2.json) · [Final Relate file, gzip](relate-2.rl.gz) | [Raw trace](flat-2.json) · [Final Relate file, gzip](flat-2.rl.gz) |
 
 ### Trial 3
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
-| Draft 1 | sign, use station hoist, release train | use station hoist, sign, release train |
+| Draft 1 | use station hoist, sign, release train | use station hoist, sign, release train |
 | Validator | Accepted | Accepted |
-| Executed assignments for Bag 47 | Patch · sign, Skim · use station hoist | Skim · use station hoist, Patch · sign |
+| Executed assignments for Bag 47 | Skim · use station hoist, Patch · sign | Skim · use station hoist, Patch · sign |
 | Final facts | Signal green · 1/1 aboard · 1/1 signed | Signal green · 1/1 aboard · 1/1 signed |
 | Expected outcome reached | Yes | Yes |
-| Total tokens | 1,484 | 3,402 |
-| Model time / validator time | 3.27 s / 4 ms | 6.52 s / 6 ms |
+| Total tokens | 1,926 | 3,402 |
+| Model time / validator time | 9.74 s / 4 ms | 6.52 s / 6 ms |
 | Evidence | [Raw trace](relate-3.json) · [Final Relate file, gzip](relate-3.rl.gz) | [Raw trace](flat-3.json) · [Final Relate file, gzip](flat-3.rl.gz) |
 
 ## What the planners could see
 
-[Full-state input](flat-input.json) · [Relate input](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
+[Full-state prompt](flat-input.json) · [Graph-selected context](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
 
 <details>
-<summary>Instrument and carriage interfaces (1 rows)</summary>
+<summary>Loading routes supplied to the graph-informed planner</summary>
+
+| Bag | Loading action | Equipment at the checkpoint |
+| --- | --- | --- |
+| 47 | load coach | Jack’s forks are offline. No robot can repair them. Patch’s inspection probe fits a test socket. The carriage has a hex collar. |
+| 47 | use station hoist | Skim can use the station hoist for Coach A. |
+
+</details>
+
+<details>
+<summary>Instrument and carriage interfaces (1 row)</summary>
 
 ```cypher
 MATCH (r:Robot)-[:MOUNTS]->(i:Instrument)-[:FITS]->(port:Interface),
@@ -76,7 +86,7 @@ MATCH (r:Robot)-[:MOUNTS]->(i:Instrument)-[:FITS]->(port:Interface),
 </details>
 
 <details>
-<summary>Connected hoist (1 rows)</summary>
+<summary>Connected hoist (1 row)</summary>
 
 ```cypher
 MATCH (l:LoadingLift)-[:FEEDS]->(c:Station)<-[:DELIVER_TO]-(o:Order),

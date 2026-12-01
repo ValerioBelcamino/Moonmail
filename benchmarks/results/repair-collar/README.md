@@ -14,51 +14,61 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 1
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
-| Draft 1 | sign, repair carriage, load coach, release train | repair carriage, load coach, sign, release train |
+| Draft 1 | repair carriage, load coach, sign, release train | repair carriage, load coach, sign, release train |
 | Validator | Accepted | Accepted |
-| Executed assignments for Bag 47 | Patch · sign, Patch · repair carriage | Patch · repair carriage, Patch · sign |
+| Executed assignments for Bag 47 | Patch · repair carriage, Patch · sign, Jack · load coach | Patch · repair carriage, Patch · sign, Jack · load coach |
 | Final facts | Signal green · 1/1 aboard · 1/1 signed | Signal green · 1/1 aboard · 1/1 signed |
 | Expected outcome reached | Yes | Yes |
-| Total tokens | 1,733 | 3,360 |
-| Model time / validator time | 8.04 s / 5 ms | 5.95 s / 4 ms |
+| Total tokens | 1,777 | 3,360 |
+| Model time / validator time | 7.17 s / 13 ms | 5.95 s / 4 ms |
 | Evidence | [Raw trace](relate-1.json) · [Final Relate file, gzip](relate-1.rl.gz) | [Raw trace](flat-1.json) · [Final Relate file, gzip](flat-1.rl.gz) |
 
 ### Trial 2
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
-| Draft 1 | sign, repair carriage, load coach, release train | repair carriage, load coach, sign, release train |
+| Draft 1 | repair carriage, load coach, sign, release train | repair carriage, load coach, sign, release train |
 | Validator | Accepted | Rejected. 47/load names a predecessor outside this proposal. |
 | Draft 2 | — | repair carriage, load coach, sign, release train |
 | Validator | — | Accepted |
-| Executed assignments for Bag 47 | Patch · sign, Patch · repair carriage | Patch · repair carriage, Patch · sign |
+| Executed assignments for Bag 47 | Patch · repair carriage, Patch · sign, Jack · load coach | Patch · repair carriage, Patch · sign, Jack · load coach |
 | Final facts | Signal green · 1/1 aboard · 1/1 signed | Signal green · 1/1 aboard · 1/1 signed |
 | Expected outcome reached | Yes | Yes |
-| Total tokens | 1,662 | 6,569 |
-| Model time / validator time | 6.06 s / 7 ms | 9.13 s / 4 ms |
+| Total tokens | 1,790 | 6,569 |
+| Model time / validator time | 7.92 s / 10 ms | 9.13 s / 4 ms |
 | Evidence | [Raw trace](relate-2.json) · [Final Relate file, gzip](relate-2.rl.gz) | [Raw trace](flat-2.json) · [Final Relate file, gzip](flat-2.rl.gz) |
 
 ### Trial 3
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
-| Draft 1 | repair carriage, load coach, sign, release train | repair carriage, load coach, sign, release train |
+| Draft 1 | repair carriage, sign, load coach, release train | repair carriage, load coach, sign, release train |
 | Validator | Accepted | Accepted |
-| Executed assignments for Bag 47 | Patch · repair carriage, Patch · sign | Patch · repair carriage, Patch · sign |
+| Executed assignments for Bag 47 | Patch · repair carriage, Patch · sign, Jack · load coach | Patch · repair carriage, Patch · sign, Jack · load coach |
 | Final facts | Signal green · 1/1 aboard · 1/1 signed | Signal green · 1/1 aboard · 1/1 signed |
 | Expected outcome reached | Yes | Yes |
-| Total tokens | 1,707 | 3,343 |
-| Model time / validator time | 7.89 s / 23 ms | 5.33 s / 7 ms |
+| Total tokens | 1,746 | 3,343 |
+| Model time / validator time | 7.12 s / 4 ms | 5.33 s / 7 ms |
 | Evidence | [Raw trace](relate-3.json) · [Final Relate file, gzip](relate-3.rl.gz) | [Raw trace](flat-3.json) · [Final Relate file, gzip](flat-3.rl.gz) |
 
 ## What the planners could see
 
-[Full-state input](flat-input.json) · [Relate input](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
+[Full-state prompt](flat-input.json) · [Graph-selected context](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
 
 <details>
-<summary>Instrument and carriage interfaces (1 rows)</summary>
+<summary>Loading routes supplied to the graph-informed planner</summary>
+
+| Bag | Loading action | Equipment at the checkpoint |
+| --- | --- | --- |
+| 47 | load coach | Jack’s forks are offline. Patch can repair them. Patch’s hex driver fits the carriage’s hex collar. |
+| 47 | use station hoist | The station hoist does not reach Coach A. |
+
+</details>
+
+<details>
+<summary>Instrument and carriage interfaces (1 row)</summary>
 
 ```cypher
 MATCH (r:Robot)-[:MOUNTS]->(i:Instrument)-[:FITS]->(port:Interface),
@@ -111,7 +121,7 @@ Parameters · `{"event": 1}`
 | --- | --- |
 | Draft 1 | repair carriage, load coach, sign, release train |
 | Validator | Accepted |
-| Executed assignments for Bag 47 | Patch · repair carriage, Patch · sign |
+| Executed assignments for Bag 47 | Patch · repair carriage, Patch · sign, Jack · load coach |
 | Final facts | Signal green · 1/1 aboard · 1/1 signed |
 | Expected outcome reached | Yes |
 | Evidence | [Raw trace](local-1.json) · [Final Relate file, gzip](local-1.rl.gz) |

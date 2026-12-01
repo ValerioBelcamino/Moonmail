@@ -9,6 +9,7 @@ from pathlib import Path
 
 import relate
 
+from moonmail.inspection import equipment_notes
 from moonmail.recordings import QUERIES, recording
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,9 +61,18 @@ def export(target):
     for name in ("post", "post-probe"):
         path = episodes / f"{name}.rl"
         shutil.copyfile(path, output / path.name)
+        episode = recording(episodes, name)
+        graph = graph_copy(path)
+        notes = {
+            str(event["tick"]): equipment_notes(event["modelInput"])
+            for event in episode["events"]
+            if event.get("modelInput", {}).get("loading_equipment_by_required_cargo")
+        }
+        if notes:
+            graph["equipment_notes"] = notes
         for filename, data in (
-            (f"{name}.json", recording(episodes, name)),
-            (f"{name}.graph.json", graph_copy(path)),
+            (f"{name}.json", episode),
+            (f"{name}.graph.json", graph),
         ):
             (output / filename).write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     engine = viewer / "node_modules" / "@relate" / "relate-wasm"

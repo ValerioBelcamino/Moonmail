@@ -13,7 +13,9 @@
     "fault": true,
     "kit": "probe",
     "lift": true,
-    "feasible": true
+    "feasible": true,
+    "mixed_progress": false,
+    "shared_carriage": false
   },
   "goal": "Deliver Bag 47 to the addressed coaches and sign every waybill before releasing one train.",
   "retained": {
@@ -40,9 +42,9 @@
   },
   "instructions": "Plan the registered-mail train departure. Read the graph. Author the remaining action DAG from its operator contracts. Use each needed operation once. To satisfy a false precondition, select an operation that establishes its exact value and name it in after. Independent branches stay independent. Include only direct causal links. Already true facts need no supplying step. Preserve pending retained nodes. Prefer low combined handling and travel effort; consider repair versus hoist. Delegate body binding using actor=auto. A rejected proposal gets a solver counterexample; use it to correct your plan. If there is no solution, submit an empty steps array.",
   "preparation_ms": {
-    "shared_state": 11.68,
-    "relate_projection": 4.57,
-    "flat_projection": 1.25
+    "shared_state": 6.38,
+    "relate_projection": 1.33,
+    "flat_projection": 0.75
   },
   "evidence": [
     {

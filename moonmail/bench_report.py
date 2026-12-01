@@ -8,11 +8,12 @@ from collections import Counter
 from itertools import zip_longest
 from statistics import median
 
-from .bench import PUBLISHED, load_json, repetitions_by_case
+from .bench import PUBLISHED, check_recorded_read, format_proposal_count, load_json, repetitions_by_case
+from .inspection import equipment_notes
 
 NAMES = {
-    "flat": "Full-state baseline",
-    "relate": "Moonmail with Relate",
+    "flat": "Full-state prompt",
+    "relate": "Graph-selected context",
     "local": "Local reference",
 }
 JOBS = {
@@ -94,6 +95,7 @@ def mode_traces(folder, mode, count, decision_hash):
             f"Recorded {mode} trials do not match the schedule for {folder.name}."
         )
     traces = [load_json(path) for path in paths]
+    context = load_json(folder / f"{mode}-input.json") if mode != "local" else None
     for i, trace in enumerate(traces, 1):
         if (trace["case"], trace["mode"], trace["trial"], trace["decision_sha256"]) != (
             folder.name,
@@ -102,6 +104,8 @@ def mode_traces(folder, mode, count, decision_hash):
             decision_hash,
         ):
             raise ValueError(f"Mismatched trial in {folder.name}/{mode}-{i}.json.")
+        if context is not None:
+            check_recorded_read(trace, context)
     return traces
 
 
@@ -122,7 +126,7 @@ def load_waits_for(proposal, op):
             bag, _, kind = str(parent).rpartition("/")
             name = JOBS.get(kind, kind)
             names.append(f"{name} (Bag {bag})" if bag else name)
-        return ", ".join(names) or "Ready now"
+        return ", ".join(names) or "No prerequisite proposed"
     return "Load omitted"
 
 
@@ -189,7 +193,7 @@ def case_table(folder, meta, modes, trial, links):
             picked = [
                 e["actor"] + " · " + JOBS[e["op"].split("/")[-1]]
                 for e in t["execution"]
-                if e["op"] in ("47/repair", "47/hoist", "47/manifest")
+                if e["op"].startswith("47/")
             ]
             bindings.append(", ".join(picked) or "—")
         data.append(["Executed assignments for Bag 47", *bindings])
@@ -197,7 +201,12 @@ def case_table(folder, meta, modes, trial, links):
     data.append(
         [
             "Expected outcome reached",
-            *["Yes" if t["correct"] else "No · " + t["status"] for t in traces],
+            *[
+                f"Failed after {format_proposal_count(len(t['attempts']))}"
+                if t["status"] == "exhausted"
+                else "Yes" if t["correct"] else "No · " + t["status"]
+                for t in traces
+            ],
         ]
     )
     if any(t["mode"] != "local" for t in traces):
@@ -302,14 +311,27 @@ def case_page(folder, suite, meta):
     parts.extend(
         [
             "## What the planners could see",
-            "[Full-state input](flat-input.json) · [Relate input](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)",
+            "[Full-state prompt](flat-input.json) · [Graph-selected context](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)",
         ]
     )
+    context = load_json(folder / "relate-input.json")
+    equipment = equipment_notes(context)
+    if equipment:
+        routes = (
+            [op.partition("/")[0], JOBS.get(op.rpartition("/")[2], op), description]
+            for op, description in equipment.items()
+        )
+        title = "Loading routes supplied to the graph-informed planner" if modes else "Loading routes in the saved graph"
+        parts.append(
+            f"<details>\n<summary>{title}</summary>\n\n"
+            + table(["Bag", "Loading action", "Equipment at the checkpoint"], routes)
+            + "\n\n</details>"
+        )
     for proof in meta["evidence"]:
         records = proof["rows"]
         detail = [
             "<details>",
-            f"<summary>{proof['question']} ({len(records)} rows)</summary>",
+            f"<summary>{proof['question']} ({len(records)} {'row' if len(records) == 1 else 'rows'})</summary>",
             "",
             "```cypher",
             proof["cypher"],
@@ -392,7 +414,7 @@ def paired_results(suite, records, model_names):
     headline = "Both inputs produced the same number of correct first drafts."
     if difference:
         direction = "more" if difference > 0 else "fewer"
-        headline = f"Moonmail produced **{abs(difference)} {direction} correct first drafts** than the full-state baseline."
+        headline = f"With graph-selected context, the model produced **{abs(difference)} {direction} correct first drafts** than with the full-state prompt."
     if tokens["flat"] and tokens["relate"] != tokens["flat"]:
         change = (tokens["relate"] - tokens["flat"]) / tokens["flat"]
         direction = "fewer" if change < 0 else "more"
@@ -411,9 +433,10 @@ def paired_results(suite, records, model_names):
         [
             headline,
             table(["Metric", *names], zip(labels, *columns)),
-            "Moonmail reads eligible robots and surviving assignments directly from Relate. "
+            "Moonmail reads eligible robots and surviving assignments from Relate. For each bag still to load "
+            "after a fork failure, it also reads the carriage state, repair eligibility and hoist connection to that bag’s coach. "
             "The baseline receives the entities, relationships and rules from which it can derive them. "
-            "Both get the same goal, action contracts, tool schema and validator feedback. "
+            "Both inputs use the same goal, action contracts, tool schema and validator. After a rejection, each planner receives the reason its own proposal failed. "
             "A correct decision reaches the requested goal or correctly holds an infeasible dispatch.",
         ]
     )
@@ -456,7 +479,7 @@ def paired_results(suite, records, model_names):
     )
     if suite.get("collections"):
         parts.append(
-            "The recorded trials were collected in two batches on the same deployment. [Collection settings](suite.json)"
+            "Both inputs used the same deployment. Calls span several collection windows, so the timing also reflects model service load. [Collection settings by input and case](suite.json)"
         )
     parts.append("</details>")
     return parts
@@ -541,7 +564,7 @@ def write_reports(root):
         case = "midrun-6-shared-driver"
         link = f"{case}/README.md"
         if modes:
-            link += f"#trial-{min(4, schedule[case])}"
+            link += "#trial-1"
         parts.extend(
             [
                 "## Inspect a dispatch",

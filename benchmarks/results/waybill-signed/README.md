@@ -12,7 +12,7 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 1
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | 3 × pick up, 3 × hand off, 3 × cross hatch, 3 × load coach, 2 × sign, release train | 3 × pick up, 3 × hand off, 3 × cross hatch, 3 × load coach, 2 × sign, release train |
 | Validator | Accepted | Rejected. 52/cross supplies no precondition of 52/manifest. Keep the branches independent. |
@@ -26,7 +26,7 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 2
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | 3 × pick up, 3 × hand off, 3 × cross hatch, 3 × load coach, 2 × sign, release train | 3 × pick up, 3 × hand off, 3 × cross hatch, 3 × sign, 2 × load coach, release train |
 | Validator | Accepted | Rejected. depart names a predecessor outside this proposal. |
@@ -37,14 +37,14 @@ Each row compares independent model calls on the same saved world. Drafts summar
 | Draft 4 | — | 3 × pick up, 3 × hand off, 3 × cross hatch, 3 × load coach, 2 × sign, release train |
 | Validator | — | Rejected. 68/manifest has no eligible body in the graph • Moss cannot perform 68/manifest |
 | Final facts | Signal green · 3/3 aboard · 3/3 signed | Signal red · 0/3 aboard · 1/3 signed |
-| Expected outcome reached | Yes | No · exhausted |
+| Expected outcome reached | Yes | Failed after 4 proposals |
 | Total tokens | 2,918 | 22,236 |
 | Model time / validator time | 7.93 s / 12 ms | 22.18 s / 23 ms |
 | Evidence | [Raw trace](relate-2.json) · [Final Relate file, gzip](relate-2.rl.gz) | [Raw trace](flat-2.json) · [Final Relate file, gzip](flat-2.rl.gz) |
 
 ### Trial 3
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | 3 × pick up, 3 × hand off, 3 × cross hatch, 3 × load coach, 2 × sign, release train | 3 × pick up, 3 × hand off, 3 × cross hatch, 3 × load coach, 2 × sign, release train |
 | Validator | Accepted | Rejected. 52/cross supplies no precondition of 52/manifest. Keep the branches independent. |
@@ -58,7 +58,7 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ## What the planners could see
 
-[Full-state input](flat-input.json) · [Relate input](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
+[Full-state prompt](flat-input.json) · [Graph-selected context](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
 
 <details>
 <summary>Delivery routes (3 rows)</summary>

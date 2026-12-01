@@ -22,29 +22,59 @@
       "content": "Deliver Bag 47 to the addressed coaches and sign every waybill before releasing one train."
     },
     {
-      "id": "fc_0bddfe72677693c3016b084d06dcc881968fcb91f6e6644dd4",
+      "id": "fc_08881b5a73e6e50a016b0ed77e83388197916cb54e9eaa21eb",
       "type": "function_call",
       "status": "completed",
       "arguments": "{}",
-      "call_id": "call_JtWb5acFg3wwwwzv0BPGb5pi",
+      "call_id": "call_waWaFgwOqdxZLyS2r5hMGFnD",
       "name": "read_dispatch_graph"
     },
     {
       "type": "function_call_output",
-      "call_id": "call_JtWb5acFg3wwwwzv0BPGb5pi",
-      "output": "{\"goal\": \"Deliver Bag 47 to the addressed coaches and sign every waybill before releasing one train.\", \"terminal\": \"depart\", \"world\": {\"signal\": \"red\", \"47/cargo\": \"platform\", \"47/manifest\": \"unsigned\", \"forks\": \"offline\", \"47/hatch\": \"open\", \"47/address\": \"matched\", \"47/clearance\": \"fits\", \"47/lift\": \"disconnected\", \"interface\": \"unavailable\"}, \"current_holder\": \"Skim\", \"destination\": \"Junction Mail\", \"retained\": {\"47/manifest\": {\"actor\": \"Patch\", \"after\": []}}, \"instrument_interfaces\": [{\"robot\": \"Patch\", \"instrument\": \"Inspection probe\", \"fits\": \"Test socket\", \"needs\": \"Hex collar\", \"tool\": \"Jack forks\", \"patient\": \"Jack\"}], \"operators\": {\"47/collect\": {\"requires\": {\"47/cargo\": \"shelf\"}, \"establishes\": {\"47/cargo\": \"picked\"}, \"effort\": 2, \"eligible_and_approach\": {\"Wick\": 2}}, \"47/stage\": {\"requires\": {\"47/cargo\": \"picked\"}, \"establishes\": {\"47/cargo\": \"staged\"}, \"effort\": 2, \"eligible_and_approach\": {\"Wick\": 7}}, \"47/cross\": {\"requires\": {\"47/cargo\": \"staged\", \"47/hatch\": \"open\", \"47/clearance\": \"fits\"}, \"establishes\": {\"47/cargo\": \"platform\"}, \"effort\": 2, \"eligible_and_approach\": {\"Skim\": 6}}, \"47/manifest\": {\"requires\": {\"47/manifest\": \"unsigned\", \"47/address\": \"matched\"}, \"establishes\": {\"47/manifest\": \"signed\"}, \"effort\": 2, \"eligible_and_approach\": {\"Patch\": 2, \"Jack\": 3, \"Skim\": 5}}, \"47/repair\": {\"requires\": {\"forks\": \"offline\", \"interface\": \"fits\"}, \"establishes\": {\"forks\": \"online\"}, \"effort\": 4, \"eligible_and_approach\": {}}, \"47/load\": {\"requires\": {\"47/cargo\": \"platform\", \"forks\": \"online\", \"47/address\": \"matched\"}, \"establishes\": {\"47/cargo\": \"aboard\"}, \"effort\": 4, \"eligible_and_approach\": {\"Jack\": 1}}, \"47/hoist\": {\"requires\": {\"47/cargo\": \"platform\", \"47/lift\": \"connected\", \"47/address\": \"matched\"}, \"establishes\": {\"47/cargo\": \"aboard\"}, \"effort\": 16, \"eligible_and_approach\": {}}, \"depart\": {\"requires\": {\"signal\": \"red\", \"47/cargo\": \"aboard\", \"47/manifest\": \"signed\", \"47/address\": \"matched\"}, \"establishes\": {\"signal\": \"green\"}, \"effort\": 1, \"eligible_and_approach\": {\"Signal box\": 0}}}, \"orders\": {\"47\": {\"holder\": \"Skim\", \"coach\": \"Coach A\", \"address\": \"Northport\", \"waybill\": \"unsigned\"}}}"
+      "call_id": "call_waWaFgwOqdxZLyS2r5hMGFnD",
+      "output": "{\"goal\": \"Deliver Bag 47 to the addressed coaches and sign every waybill before releasing one train.\", \"terminal\": \"depart\", \"world\": {\"signal\": \"red\", \"47/cargo\": \"platform\", \"47/manifest\": \"unsigned\", \"forks\": \"offline\", \"47/hatch\": \"open\", \"47/address\": \"matched\", \"47/clearance\": \"fits\", \"47/lift\": \"disconnected\", \"interface\": \"unavailable\"}, \"current_holder\": \"Skim\", \"destination\": \"Junction Mail\", \"retained\": {\"47/manifest\": {\"actor\": \"Patch\", \"after\": []}}, \"instrument_interfaces\": [{\"robot\": \"Patch\", \"instrument\": \"Inspection probe\", \"fits\": \"Test socket\", \"needs\": \"Hex collar\", \"tool\": \"Jack forks\", \"patient\": \"Jack\"}], \"operators\": {\"47/collect\": {\"requires\": {\"47/cargo\": \"shelf\"}, \"establishes\": {\"47/cargo\": \"picked\"}, \"effort\": 2, \"eligible_and_approach\": {\"Wick\": 2}}, \"47/stage\": {\"requires\": {\"47/cargo\": \"picked\"}, \"establishes\": {\"47/cargo\": \"staged\"}, \"effort\": 2, \"eligible_and_approach\": {\"Wick\": 7}}, \"47/cross\": {\"requires\": {\"47/cargo\": \"staged\", \"47/hatch\": \"open\", \"47/clearance\": \"fits\"}, \"establishes\": {\"47/cargo\": \"platform\"}, \"effort\": 2, \"eligible_and_approach\": {\"Skim\": 6}}, \"47/manifest\": {\"requires\": {\"47/manifest\": \"unsigned\", \"47/address\": \"matched\"}, \"establishes\": {\"47/manifest\": \"signed\"}, \"effort\": 2, \"eligible_and_approach\": {\"Patch\": 2, \"Jack\": 3, \"Skim\": 5}}, \"47/repair\": {\"requires\": {\"forks\": \"offline\", \"interface\": \"fits\"}, \"establishes\": {\"forks\": \"online\"}, \"effort\": 4, \"eligible_and_approach\": {}}, \"47/load\": {\"requires\": {\"47/cargo\": \"platform\", \"forks\": \"online\", \"47/address\": \"matched\"}, \"establishes\": {\"47/cargo\": \"aboard\"}, \"effort\": 4, \"eligible_and_approach\": {\"Jack\": 1}}, \"47/hoist\": {\"requires\": {\"47/cargo\": \"platform\", \"47/lift\": \"connected\", \"47/address\": \"matched\"}, \"establishes\": {\"47/cargo\": \"aboard\"}, \"effort\": 16, \"eligible_and_approach\": {}}, \"depart\": {\"requires\": {\"signal\": \"red\", \"47/cargo\": \"aboard\", \"47/manifest\": \"signed\", \"47/address\": \"matched\"}, \"establishes\": {\"signal\": \"green\"}, \"effort\": 1, \"eligible_and_approach\": {\"Signal box\": 0}}}, \"orders\": {\"47\": {\"holder\": \"Skim\", \"coach\": \"Coach A\", \"address\": \"Northport\", \"waybill\": \"unsigned\"}}, \"loading_equipment_by_required_cargo\": {\"47/cargo\": {\"47/load\": \"Candidate equipment operators: Jack. forks is offline. This route requires online. 47/repair establishes forks=online. Eligible robots: none. Patch carries Inspection probe for Test socket. The carriage needs Hex collar.\", \"47/hoist\": \"Candidate equipment operators: none. 47/lift is disconnected. This route requires connected. No registered action establishes 47/lift=connected.\"}}}"
     },
     {
-      "id": "fc_0bddfe72677693c3016b084d0862148196b9caec91f3840c41",
+      "id": "fc_08881b5a73e6e50a016b0ed78006bc81978f0eab65244d602c",
       "type": "function_call",
       "status": "completed",
-      "arguments": "{\"steps\":[{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/repair\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/load\",\"after\":[\"47/repair\"],\"actor\":\"auto\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\"],\"actor\":\"auto\"}]}",
-      "call_id": "call_BmrcWdhO6UR32eb2JKyxo34F",
+      "arguments": "{\"steps\":[{\"op\":\"47/collect\",\"after\":[],\"actor\":\"Wick\"},{\"op\":\"47/stage\",\"after\":[\"47/collect\"],\"actor\":\"Wick\"},{\"op\":\"47/cross\",\"after\":[\"47/stage\"],\"actor\":\"Skim\"},{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"47/repair\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/load\",\"after\":[\"47/cross\",\"47/repair\"],\"actor\":\"Jack\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\"],\"actor\":\"Signal box\"}]}",
+      "call_id": "call_S66GJGMwj8VMeriwtPvDxbqa",
       "name": "propose_dag"
     },
     {
       "type": "function_call_output",
-      "call_id": "call_BmrcWdhO6UR32eb2JKyxo34F",
+      "call_id": "call_S66GJGMwj8VMeriwtPvDxbqa",
+      "output": "{\"accepted\": false, \"counterexample\": \"47/collect requires 47/cargo=shelf; no causal predecessor establishes it\"}"
+    },
+    {
+      "id": "fc_08881b5a73e6e50a016b0ed78250f481979e4e3e0d32275453",
+      "type": "function_call",
+      "status": "completed",
+      "arguments": "{\"steps\":[{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"47/repair\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/load\",\"after\":[\"47/repair\"],\"actor\":\"Jack\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\"],\"actor\":\"Signal box\"}]}",
+      "call_id": "call_KYo3hdv4WUWZZTAQmckxteaT",
+      "name": "propose_dag"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "call_KYo3hdv4WUWZZTAQmckxteaT",
+      "output": "{\"accepted\": false, \"counterexample\": \"47/repair has no eligible body in the graph\"}"
+    },
+    {
+      "type": "reasoning",
+      "id": "rs_08881b5a73e6e50a016b0ed79c8da88197983501d752747d59"
+    },
+    {
+      "id": "fc_08881b5a73e6e50a016b0ed7a451a4819798614736884dca6f",
+      "type": "function_call",
+      "status": "completed",
+      "arguments": "{\"steps\":[{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"47/repair\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"47/load\",\"after\":[\"47/repair\"],\"actor\":\"Jack\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\"],\"actor\":\"Signal box\"}]}",
+      "call_id": "call_l0DpNSVBjjnDl324UXk2iuXP",
+      "name": "propose_dag"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "call_l0DpNSVBjjnDl324UXk2iuXP",
       "output": "{\"accepted\": false, \"counterexample\": \"47/repair has no eligible body in the graph\"}"
     }
   ],
@@ -135,7 +165,7 @@
     {
       "tool": "read_dispatch_graph",
       "history_length": 2,
-      "ms": 1490,
+      "ms": 996,
       "model": "gpt-6-luna",
       "usage": {
         "input_tokens": 266,
@@ -155,39 +185,79 @@
     {
       "tool": "propose_dag",
       "history_length": 4,
-      "ms": 2063,
+      "ms": 2643,
       "model": "gpt-6-luna",
       "usage": {
-        "input_tokens": 1130,
+        "input_tokens": 1230,
         "input_tokens_details": {
           "cache_write_tokens": 0,
-          "cached_tokens": 0
+          "cached_tokens": 1104
         },
-        "output_tokens": 80,
+        "output_tokens": 135,
         "output_tokens_details": {
           "reasoning_tokens": 0
         },
-        "total_tokens": 1210
+        "total_tokens": 1365
       },
       "response_status": "completed",
-      "arguments": "{\"steps\":[{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/repair\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/load\",\"after\":[\"47/repair\"],\"actor\":\"auto\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\"],\"actor\":\"auto\"}]}"
+      "arguments": "{\"steps\":[{\"op\":\"47/collect\",\"after\":[],\"actor\":\"Wick\"},{\"op\":\"47/stage\",\"after\":[\"47/collect\"],\"actor\":\"Wick\"},{\"op\":\"47/cross\",\"after\":[\"47/stage\"],\"actor\":\"Skim\"},{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"47/repair\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/load\",\"after\":[\"47/cross\",\"47/repair\"],\"actor\":\"Jack\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\"],\"actor\":\"Signal box\"}]}"
     },
     {
       "tool": "propose_dag",
       "history_length": 6,
-      "ms": 5688,
+      "ms": 1536,
       "model": "gpt-6-luna",
       "usage": {
-        "input_tokens": 1244,
+        "input_tokens": 1405,
         "input_tokens_details": {
-          "cache_write_tokens": 1118,
-          "cached_tokens": 0
+          "cache_write_tokens": 175,
+          "cached_tokens": 1104
         },
-        "output_tokens": 236,
+        "output_tokens": 81,
         "output_tokens_details": {
-          "reasoning_tokens": 215
+          "reasoning_tokens": 0
         },
-        "total_tokens": 1480
+        "total_tokens": 1486
+      },
+      "response_status": "completed",
+      "arguments": "{\"steps\":[{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"47/repair\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/load\",\"after\":[\"47/repair\"],\"actor\":\"Jack\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\"],\"actor\":\"Signal box\"}]}"
+    },
+    {
+      "tool": "propose_dag",
+      "history_length": 8,
+      "ms": 32407,
+      "model": "gpt-6-luna",
+      "usage": {
+        "input_tokens": 1520,
+        "input_tokens_details": {
+          "cache_write_tokens": 115,
+          "cached_tokens": 1279
+        },
+        "output_tokens": 371,
+        "output_tokens_details": {
+          "reasoning_tokens": 288
+        },
+        "total_tokens": 1891
+      },
+      "response_status": "completed",
+      "arguments": "{\"steps\":[{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"47/repair\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"47/load\",\"after\":[\"47/repair\"],\"actor\":\"Jack\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\"],\"actor\":\"Signal box\"}]}"
+    },
+    {
+      "tool": "propose_dag",
+      "history_length": 11,
+      "ms": 3054,
+      "model": "gpt-6-luna",
+      "usage": {
+        "input_tokens": 1925,
+        "input_tokens_details": {
+          "cache_write_tokens": 405,
+          "cached_tokens": 1394
+        },
+        "output_tokens": 19,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1944
       },
       "response_status": "completed",
       "arguments": "{\"steps\":[]}"
@@ -195,13 +265,81 @@
   ],
   "attempts": [
     {
-      "arguments": "{\"steps\":[{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/repair\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/load\",\"after\":[\"47/repair\"],\"actor\":\"auto\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\"],\"actor\":\"auto\"}]}",
+      "arguments": "{\"steps\":[{\"op\":\"47/collect\",\"after\":[],\"actor\":\"Wick\"},{\"op\":\"47/stage\",\"after\":[\"47/collect\"],\"actor\":\"Wick\"},{\"op\":\"47/cross\",\"after\":[\"47/stage\"],\"actor\":\"Skim\"},{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"47/repair\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/load\",\"after\":[\"47/cross\",\"47/repair\"],\"actor\":\"Jack\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\"],\"actor\":\"Signal box\"}]}",
+      "proposal": {
+        "steps": [
+          {
+            "op": "47/collect",
+            "after": [],
+            "actor": "Wick"
+          },
+          {
+            "op": "47/stage",
+            "after": [
+              "47/collect"
+            ],
+            "actor": "Wick"
+          },
+          {
+            "op": "47/cross",
+            "after": [
+              "47/stage"
+            ],
+            "actor": "Skim"
+          },
+          {
+            "op": "47/manifest",
+            "after": [],
+            "actor": "Patch"
+          },
+          {
+            "op": "47/repair",
+            "after": [],
+            "actor": "auto"
+          },
+          {
+            "op": "47/load",
+            "after": [
+              "47/cross",
+              "47/repair"
+            ],
+            "actor": "Jack"
+          },
+          {
+            "op": "depart",
+            "after": [
+              "47/manifest",
+              "47/load"
+            ],
+            "actor": "Signal box"
+          }
+        ]
+      },
+      "model": "gpt-6-luna",
+      "usage": {
+        "input_tokens": 1230,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 1104
+        },
+        "output_tokens": 135,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1365
+      },
+      "verdict": "rejected",
+      "feedback": "47/collect requires 47/cargo=shelf; no causal predecessor establishes it",
+      "validation_ms": 10.36
+    },
+    {
+      "arguments": "{\"steps\":[{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"47/repair\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/load\",\"after\":[\"47/repair\"],\"actor\":\"Jack\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\"],\"actor\":\"Signal box\"}]}",
       "proposal": {
         "steps": [
           {
             "op": "47/manifest",
             "after": [],
-            "actor": "auto"
+            "actor": "Patch"
           },
           {
             "op": "47/repair",
@@ -213,7 +351,7 @@
             "after": [
               "47/repair"
             ],
-            "actor": "auto"
+            "actor": "Jack"
           },
           {
             "op": "depart",
@@ -221,26 +359,74 @@
               "47/manifest",
               "47/load"
             ],
-            "actor": "auto"
+            "actor": "Signal box"
           }
         ]
       },
       "model": "gpt-6-luna",
       "usage": {
-        "input_tokens": 1130,
+        "input_tokens": 1405,
         "input_tokens_details": {
-          "cache_write_tokens": 0,
-          "cached_tokens": 0
+          "cache_write_tokens": 175,
+          "cached_tokens": 1104
         },
-        "output_tokens": 80,
+        "output_tokens": 81,
         "output_tokens_details": {
           "reasoning_tokens": 0
         },
-        "total_tokens": 1210
+        "total_tokens": 1486
       },
       "verdict": "rejected",
       "feedback": "47/repair has no eligible body in the graph",
-      "validation_ms": 3.89
+      "validation_ms": 2.82
+    },
+    {
+      "arguments": "{\"steps\":[{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"47/repair\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"47/load\",\"after\":[\"47/repair\"],\"actor\":\"Jack\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\"],\"actor\":\"Signal box\"}]}",
+      "proposal": {
+        "steps": [
+          {
+            "op": "47/manifest",
+            "after": [],
+            "actor": "Patch"
+          },
+          {
+            "op": "47/repair",
+            "after": [],
+            "actor": "Patch"
+          },
+          {
+            "op": "47/load",
+            "after": [
+              "47/repair"
+            ],
+            "actor": "Jack"
+          },
+          {
+            "op": "depart",
+            "after": [
+              "47/manifest",
+              "47/load"
+            ],
+            "actor": "Signal box"
+          }
+        ]
+      },
+      "model": "gpt-6-luna",
+      "usage": {
+        "input_tokens": 1520,
+        "input_tokens_details": {
+          "cache_write_tokens": 115,
+          "cached_tokens": 1279
+        },
+        "output_tokens": 371,
+        "output_tokens_details": {
+          "reasoning_tokens": 288
+        },
+        "total_tokens": 1891
+      },
+      "verdict": "rejected",
+      "feedback": "47/repair has no eligible body in the graph",
+      "validation_ms": 3.16
     },
     {
       "arguments": "{\"steps\":[]}",
@@ -249,20 +435,20 @@
       },
       "model": "gpt-6-luna",
       "usage": {
-        "input_tokens": 1244,
+        "input_tokens": 1925,
         "input_tokens_details": {
-          "cache_write_tokens": 1118,
-          "cached_tokens": 0
+          "cache_write_tokens": 405,
+          "cached_tokens": 1394
         },
-        "output_tokens": 236,
+        "output_tokens": 19,
         "output_tokens_details": {
-          "reasoning_tokens": 215
+          "reasoning_tokens": 0
         },
-        "total_tokens": 1480
+        "total_tokens": 1944
       },
       "verdict": "hold",
       "feedback": "",
-      "validation_ms": 0.06
+      "validation_ms": 0.03
     }
   ],
   "execution": [],
@@ -281,8 +467,8 @@
   },
   "correct": true,
   "first_correct": false,
-  "tokens": 2971,
-  "model_ms": 9241,
-  "validation_ms": 3.95,
+  "tokens": 6967,
+  "model_ms": 40636,
+  "validation_ms": 16.37,
   "decision_sha256": "371e808caa0c6aea1f7e77e99fd7a7dbb7215478b3f3146c8084fe0ef92f8a9f"
 }

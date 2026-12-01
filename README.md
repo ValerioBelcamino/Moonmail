@@ -1,14 +1,14 @@
 # Moonmail
 
-**Moonmail is a multi-robot dispatch simulator built on Relate, Neo4j’s embedded graph database.** Given a delivery goal, a single LLM reads the fleet’s capabilities and proposes the remaining jobs and their dependencies in one plan. Robots in the yard can start independent jobs together. When a breakdown derails the plan, Relate shows which assignments still hold, and the LLM uses those facts to revise the affected work.
+A fleet of robots must load each mailbag onto the right coach and sign its delivery slip before the train can leave. When a forklift fails, the dispatcher needs to know which jobs can continue and who can finish the delivery.
 
-The setting is a railway mail depot. Each bag must reach the coach serving its destination, and its delivery slip must be signed before the train leaves. A picker can reach a high shelf, a low courier fits through the service hatch, and a forklift can lift the tray into the coach. A robot with a scanner can sign independently of loading. A fleet operator can pause the 3D depot at a handoff or breakdown and inspect which facts justified an assignment or kept the train at the platform.
+**Moonmail stores the fleet, depot and current plan in Relate, Neo4j’s embedded graph database.** A language model reads the graph to find eligible robots and proposes jobs and their order. A validator checks the plan before the robots move. After a fault, the model can change the blocked jobs and keep the assignments that still work.
 
-[Try the breakdown in your browser](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=fault) · [Watch the film · 1 min 59 s](moonmail-demo.mp4) · [Run the station](#run-it) · [Architecture slides (PDF)](docs/presentation.pdf) · [Repository guide](#repository-guide)
+[Replay a forklift failure](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=fault) · [Watch the film · 1 min 59 s](moonmail-demo.mp4) · [Run the station](#run-it) · [Architecture slides (PDF)](docs/presentation.pdf) · [Repository guide](#repository-guide)
 
-The browser replay pauses when Jack’s fork breaks. Choose Patch’s hex driver or inspection probe to watch two recorded LLM decisions from the same fault. **Query graph** shows the evidence at the playhead. Both paths work without an account or model key.
+The browser replay opens when Jack’s forklift fails. Choose a tool for Patch, the mechanic, and watch how the dispatcher revises the plan. **Query graph** shows the facts behind each recorded decision. Both recoveries work without an account or model key.
 
-Across 68 paired trials, **median time spent in model calls fell from 10.09 to 7.91 seconds per trial (21.6%)**, and Moonmail used **55.3% fewer tokens**. The same model produced 52 correct first drafts with the Relate read versus 33 with the full-state prompt. With validator feedback, the final scores were 68/68 and 65/68. [Planning benchmark and recorded decisions](benchmarks/results/README.md)
+Across 68 paired trials, the same model produced **50 correct first proposals with graph-selected context and 33 with the full-state prompt**. Both reached the correct outcome in 65 of 68 trials within four proposals. Graph-selected context used **52.7% fewer tokens**. Median time in model calls, including retries, was **8.13 seconds versus 10.09 seconds**. [Planning benchmark and recorded decisions](benchmarks/results/README.md)
 
 ## From a goal to an executable plan
 
@@ -83,7 +83,7 @@ From a clone or the extracted project ZIP, run either command. [Download ZIP](ht
 | --- | --- |
 | `docker compose up --build` | `uv run --locked -m moonmail` |
 
-**[Open the guided station](http://127.0.0.1:8041/?guide=1).** Replay three recorded LLM dispatches or run a different fleet with the keyless local planner. For fresh LLM decisions, connect your own deployment. [Experiments and LLM setup](docs/running.md)
+**[Open the guide on your local station](http://127.0.0.1:8041/?guide=1).** Replay three recorded LLM dispatches or run a different fleet with the keyless local planner. For fresh LLM decisions, connect your own deployment. [Experiments and LLM setup](docs/running.md)
 
 ## Repository guide
 

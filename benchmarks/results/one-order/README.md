@@ -12,7 +12,7 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 1
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | pick up, hand off, cross hatch, sign, load coach, release train | pick up, hand off, cross hatch, sign, load coach, release train |
 | Validator | Accepted | Rejected. 47/cross supplies no precondition of 47/manifest. Keep the branches independent. |
@@ -26,7 +26,7 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 2
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | pick up, hand off, cross hatch, sign, load coach, release train | pick up, hand off, cross hatch, sign, load coach, release train |
 | Validator | Accepted | Rejected. 47/cross supplies no precondition of 47/manifest. Keep the branches independent. |
@@ -40,7 +40,7 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 3
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | pick up, hand off, cross hatch, sign, load coach, release train | pick up, hand off, cross hatch, sign, load coach, release train |
 | Validator | Accepted | Rejected. 47/cross supplies no precondition of 47/manifest. Keep the branches independent. |
@@ -54,10 +54,10 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ## What the planners could see
 
-[Full-state input](flat-input.json) · [Relate input](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
+[Full-state prompt](flat-input.json) · [Graph-selected context](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
 
 <details>
-<summary>Delivery routes (1 rows)</summary>
+<summary>Delivery routes (1 row)</summary>
 
 ```cypher
 MATCH (o:Order)-[:REQUESTS]->(p:Parcel)-[:ADDRESSED_TO]->(route:Route)
@@ -73,7 +73,7 @@ MATCH (o:Order)-[:REQUESTS]->(p:Parcel)-[:ADDRESSED_TO]->(route:Route)
 </details>
 
 <details>
-<summary>Couriers fitting each hatch (1 rows)</summary>
+<summary>Couriers fitting each hatch (1 row)</summary>
 
 ```cypher
 MATCH (o:Order)-[:VIA]->(g:Passage),(o)-[:REQUESTS]->(p:Parcel)

@@ -4,7 +4,7 @@ import json
 import pytest
 import relate
 
-from moonmail.bench import load_json, run_case, run_trial, saved_request
+from moonmail.bench import check_recorded_read, load_json, run_case, run_trial, saved_request
 from moonmail.bench_cases import (
     CASES,
     COURIERS,
@@ -12,6 +12,7 @@ from moonmail.bench_cases import (
     receipt,
     rows,
 )
+from moonmail.inspection import equipment_notes
 
 
 @pytest.mark.parametrize(
@@ -30,6 +31,8 @@ def test_keyless_trial_commits_expected_state_and_decision(tmp_path, name, opera
     folder = tmp_path / name
     result = load_json(folder / "local-1.json")
     assert result["correct"]
+    graph_input = load_json(folder / "relate-input.json")
+    assert ("loading_equipment_by_required_cargo" in graph_input) == CASES[name].fault
     with relate.connect(str(folder / "decision.rl"), read_only=True) as db:
         initial = receipt(db)
         if name == "missing-courier":
@@ -75,6 +78,7 @@ def test_both_input_modes_get_the_same_checker_and_replayable_feedback():
                 inputs["relate"]["operators"]["47/repair"]["eligible_and_approach"]
                 == {}
             )
+            assert "loading_equipment_by_required_cargo" not in inputs["flat"]
             recorded = []
 
             def respond(messages, tools):
@@ -124,6 +128,9 @@ def test_both_input_modes_get_the_same_checker_and_replayable_feedback():
             assert "feasible" in json.loads(recorded[2][-1]["output"])["counterexample"]
             for attempt in range(3):
                 assert saved_request(trace, attempt)["input"] == recorded[attempt]
+            check_recorded_read(trace, inputs[mode])
+            with pytest.raises(ValueError, match="recorded .* input differs"):
+                check_recorded_read(trace, {"goal": "Different dispatch"})
 
 
 def test_provider_failure_cannot_score_as_a_correct_hold():
@@ -137,6 +144,20 @@ def test_provider_failure_cannot_score_as_a_correct_hold():
         trace = run_trial(db, case, meta, inputs["relate"], "relate", 1, unavailable)
     assert trace["status"] == "provider_error" and trace["attempts"] == []
     assert not trace["first_correct"] and not trace["correct"]
+
+
+def test_loading_routes_only_cover_cargo_required_by_the_active_goal():
+    from moonmail.bench_cases import make_scene, read_world
+    from moonmail.mail_agent import planning_context
+
+    case = CASES["load-one-bag"]
+    with relate.connect(":memory:") as db:
+        prepare(db, case)
+        db.execute("MATCH (t:Tool {id:'Jack forks'}) SET t.online=false")
+        world = read_world(db, case, make_scene(case))
+    routes = planning_context(world, {})["loading_equipment_by_required_cargo"]
+    assert set(routes) == {"52/cargo"}
+    assert set(routes["52/cargo"]) == {"52/load", "52/hoist"}
 
 
 @pytest.mark.parametrize(
@@ -234,6 +255,9 @@ def test_resume_preserves_completed_trials_and_finishes_missing_cases(tmp_path):
     run_suite(args)
     assert complete.stat().st_mtime_ns == saved
     assert load_json(missing)["status"] == "hold"
+    (tmp_path / "one-order" / "relate-input.json").write_text("{}")
+    with pytest.raises(ValueError, match="differs from the station"):
+        run_suite(args)
 
 
 @pytest.mark.parametrize("orders", [3, 6])
@@ -248,12 +272,12 @@ def test_midrun_fault_follows_actual_carriages_and_preserves_independent_work(
     run_case((name, tmp_path, False, 1, None))
     folder = tmp_path / name
     with relate.connect(str(folder / "decision.rl"), read_only=True) as db:
-        equipment = rows(db, ORDER_CARRIAGES)
+        carriages = rows(db, ORDER_CARRIAGES)
         impact = rows(
             db,
             "MATCH (:Event {id:1})-[e]->(a:Action) RETURN type(e) AS effect,a.op AS op",
         )
-    assert [(r["stage"], r["waybill"]) for r in equipment] == [
+    assert [(r["stage"], r["waybill"]) for r in carriages] == [
         ("platform", "unsigned"),
         ("staged", "signed"),
         ("aboard", "unsigned"),
@@ -265,13 +289,29 @@ def test_midrun_fault_follows_actual_carriages_and_preserves_independent_work(
             affected.add("81/load")
     assert {r["op"] for r in impact if r["effect"] == "INVALIDATES"} == affected
     assert {r["op"] for r in impact if r["effect"] == "BLOCKS"} == {"depart"}
-    assert {r["bag"] + "/load" for r in equipment if not r["online"]} == affected
+    assert {r["bag"] + "/load" for r in carriages if not r["online"]} == affected
     meta = load_json(folder / "case.json")
     assert "68/manifest" in meta["retained"] and not affected.intersection(
         meta["retained"]
     )
     assert "52/manifest" not in meta["retained"]
-    initial = load_json(folder / "relate-input.json")["operators"]
+    graph_input = load_json(folder / "relate-input.json")
+    routes = graph_input["loading_equipment_by_required_cargo"]
+    assert set(routes) == {r["bag"] + "/cargo" for r in carriages if r["stage"] != "aboard"}
+    assert "47/lift is connected" in routes["47/cargo"]["47/hoist"]
+    assert "52/lift is disconnected" in routes["52/cargo"]["52/hoist"]
+    notes = equipment_notes(graph_input)
+    assert "Skim can use the station hoist" in notes["47/hoist"]
+    assert "does not reach" in notes["52/hoist"]
+    assert ("Jack’s forks are offline" if scope == "shared" else "Fern’s forks are online") in notes["52/load"]
+    repair = "Eligible robots: Patch." if kit == "driver" else "Eligible robots: none."
+    assert repair in routes["47/cargo"]["47/load"]
+    if scope == "shared":
+        assert repair in routes["52/cargo"]["52/load"]
+    else:
+        assert "Fern/forks is online" in routes["52/cargo"]["52/load"]
+        assert "47/repair" not in routes["52/cargo"]["52/load"]
+    initial = graph_input["operators"]
     assert set(initial["47/hoist"]["eligible_and_approach"]) == {"Skim"}
     assert not initial["52/hoist"]["eligible_and_approach"]
     assert bool(initial["47/repair"]["eligible_and_approach"]) == (kit == "driver")
@@ -322,6 +362,7 @@ def test_one_run_schedules_all_published_checkpoints_and_resumes_the_same_counts
 def test_inspect_handles_mixed_trial_counts_in_one_report(capsys):
     from argparse import Namespace
     from moonmail.bench import PUBLISHED, inspect
+    from moonmail.bench_report import load_waits_for
 
     args = Namespace(
         case="midrun-6-shared-driver",
@@ -333,9 +374,15 @@ def test_inspect_handles_mixed_trial_counts_in_one_report(capsys):
     )
     inspect(args)
     text = capsys.readouterr().out
-    assert (
-        "Bag 74 load waits for" in text and "Ready now" in text and "exhausted" in text
-    )
+    first_load = next(line for line in text.splitlines() if "Bag 74 load waits for" in line)
+    for mode in ("relate", "flat"):
+        trial = load_json(PUBLISHED / args.case / f"{mode}-{args.trial}.json")
+        expected = load_waits_for(trial["attempts"][0]["proposal"], "74/load")
+        assert expected in first_load
+        if trial["status"] == "exhausted":
+            assert f"Failed after {len(trial['attempts'])} proposals" in text
+        elif not trial["correct"]:
+            assert trial["status"] in text
     args.case = "six-orders"
     with pytest.raises(ValueError, match="1 to 3"):
         inspect(args)

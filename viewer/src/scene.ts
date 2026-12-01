@@ -2126,7 +2126,7 @@ export class Depot {
     let m = [b.motion, a.motion].find((v) => v && v.start <= at && v.end > at);
     if (!m)
       m = ep.events.find((e) => e.motion && e.motion.start === at)?.motion;
-    // Earlier downloadable episodes contain custody events, without explicit motion spans.
+    // Infer a handoff from its custody event when the episode has no motion span.
     if (!m && !ep.scenario.service_kit) {
       const e = ep.events.find(
         (e) =>

@@ -112,12 +112,12 @@ The orchestrator reads the changed graph.
 Patch has a driver that fits the broken collar.
 
 28
-00:01:20,570 --> 00:01:22,890
-The model adds a repair before loading
+00:01:20,590 --> 00:01:22,890
+The model adds a repair before loading.
 
 29
-00:01:23,180 --> 00:01:24,260
-and keeps the signature.
+00:01:23,640 --> 00:01:25,240
+Jack keeps the signing job.
 
 30
 00:01:25,910 --> 00:01:27,550
@@ -152,8 +152,8 @@ Now let’s follow the train into a bigger depot.
 Three deliveries, nine robots.
 
 38
-00:01:49,320 --> 00:01:51,540
-The orchestrator runs the same graph query.
+00:01:49,190 --> 00:01:51,580
+The same planning tool reads all three orders.
 
 39
 00:01:52,170 --> 00:01:53,790

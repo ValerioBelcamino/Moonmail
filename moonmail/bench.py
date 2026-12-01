@@ -31,12 +31,17 @@ from .mail_agent import (
     MAX_PROPOSALS,
     ModelProtocolError,
     ProposalBudgetExceeded,
+    planning_context,
     proposal_steps,
 )
 from .mail_store import persist_plan, retained_assignments, snapshot
 
 PUBLISHED = Path(__file__).resolve().parents[1] / "benchmarks" / "results"
 PROTOCOL = 3
+
+
+def format_proposal_count(count):
+    return f"{count} {'proposal' if count == 1 else 'proposals'}"
 
 
 def save_json(path, data):
@@ -86,7 +91,6 @@ def load_json(path):
 def repetitions_by_case(suite):
     if "repetitions_by_case" in suite:
         return suite["repetitions_by_case"]
-    # Earlier recordings used a uniform count and the same per-trial format.
     return dict.fromkeys(suite["cases"], suite["repeats"])
 
 
@@ -269,6 +273,20 @@ def saved_request(trace, attempt):
     }
 
 
+def check_recorded_read(trace, context):
+    """Verify the graph facts delivered before the first proposal."""
+    if not any(r["tool"] == "propose_dag" for r in trace["requests"]):
+        return
+    response = next(
+        (m for m in trace["history"] if m.get("type") == "function_call_output"), {}
+    )
+    if "output" not in response or json.loads(response["output"]) != context:
+        raise ValueError(
+            f"The recorded {trace['mode']} input differs from the saved input "
+            f"for {trace['case']}, trial {trace['trial']}."
+        )
+
+
 def run_case(job):
     case_id, destination, paired, repeats, env_file = job
     case = CASES[case_id]
@@ -282,6 +300,17 @@ def run_case(job):
             mode: load_json(folder / f"{mode}-input.json")
             for mode in ("flat", "relate")
         }
+        with tempfile.TemporaryDirectory(dir=folder) as scratch:
+            copy = Path(scratch) / "checkpoint.rl"
+            shutil.copyfile(decision, copy)
+            with relate.connect(str(copy)) as db:
+                world = read_world(db, case, make_scene(case))
+                retained = retained_assignments(snapshot(db, meta["revision"] - 1))
+                if planning_context(world, retained) != contexts["relate"]:
+                    raise ValueError(
+                        f"The saved input for {case_id} differs from the station’s graph read. "
+                        "Start a new benchmark in an empty directory."
+                    )
     else:
         with tempfile.TemporaryDirectory(dir=destination) as tmp:
             ready = Path(tmp) / "fixture"
@@ -309,11 +338,14 @@ def run_case(job):
         record = folder / f"{name}.json"
         archive = folder / f"{name}.rl.gz"
         if record.exists():
+            trace = load_json(record)
             if (
                 not archive.is_file()
-                or load_json(record)["decision_sha256"] != meta["sha256"]
+                or trace["decision_sha256"] != meta["sha256"]
             ):
                 raise ValueError(f"Incomplete or mismatched saved trial at {record}.")
+            if mode != "local":
+                check_recorded_read(trace, contexts[mode])
             continue
         with tempfile.TemporaryDirectory(dir=folder) as scratch:
             working = Path(scratch) / "dispatch.rl"
@@ -338,7 +370,7 @@ def run_case(job):
             (Path(scratch) / "final.gz").replace(archive)
             save_json(record, trace)
         print(
-            f"{case_id} {name}: {trace['status']} ({len(trace['attempts'])} proposals)",
+            f"{case_id} {name}: {trace['status']} ({format_proposal_count(len(trace['attempts']))})",
             flush=True,
         )
     return case_id
@@ -449,9 +481,17 @@ def inspect(args):
             items.append(saved_request(trace, args.attempt))
         print(json.dumps(items, ensure_ascii=False, indent=2))
     elif args.why:
+        from .inspection import equipment_notes
+
         decision = folder / "decision.rl"
         if hashlib.sha256(decision.read_bytes()).hexdigest() != meta["sha256"]:
             raise ValueError("The decision database differs from the recorded input.")
+        notes = equipment_notes(load_json(folder / "relate-input.json"))
+        if notes:
+            print("Loading equipment at the checkpoint")
+            for operation, note in notes.items():
+                print(f"  {operation}  {note}")
+            print()
         with relate.connect(str(decision), read_only=True) as db:
             for proof in meta["evidence"]:
                 print(

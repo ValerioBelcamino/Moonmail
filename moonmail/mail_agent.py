@@ -37,6 +37,66 @@ def check_proposal(raw, world, retained):
     return verify(raw, world, retained)
 
 
+def describe_loading_route(world, operation):
+    operators = world.options[operation]
+    names = ", ".join(sorted(operators)) or "none"
+    evidence = [f"Candidate equipment operators: {names}."]
+    for fact, required in world.contracts[operation].needs.items():
+        if fact.rpartition("/")[2] not in {"forks", "lift"}:
+            continue
+        observed = world.facts[fact]
+        evidence.append(f"{fact} is {observed}. This route requires {required}.")
+        if observed == required:
+            continue
+        remedies = [
+            op
+            for op, contract in world.contracts.items()
+            if contract.sets.get(fact) == required
+        ]
+        if not remedies:
+            evidence.append(f"No registered action establishes {fact}={required}.")
+        for remedy in remedies:
+            actors = ", ".join(sorted(world.options[remedy])) or "none"
+            evidence.append(
+                f"{remedy} establishes {fact}={required}. Eligible robots: {actors}."
+            )
+            if remedy.rpartition("/")[2] != "repair":
+                continue
+            for tool in world.interfaces:
+                if tool.get("patient") and tool["patient"] not in operators:
+                    continue
+                evidence.append(
+                    f"{tool['robot']} carries {tool['instrument']} for {tool['fits']}. "
+                    f"The carriage needs {tool['needs']}."
+                )
+    return " ".join(evidence)
+
+
+def loading_equipment(world):
+    """Group equipment by the cargo facts still required by this dispatch goal."""
+    if not any(
+        fact.rpartition("/")[2] == "forks" and value == "offline"
+        for fact, value in world.facts.items()
+    ):
+        return {}
+    routes = {}
+    for cargo, target in world.contracts[world.terminal].needs.items():
+        if (
+            cargo.rpartition("/")[2] != "cargo"
+            or target != "aboard"
+            or world.facts.get(cargo) == target
+        ):
+            continue
+        options = {
+            op: describe_loading_route(world, op)
+            for op, contract in world.contracts.items()
+            if contract.sets.get(cargo) == target
+        }
+        if options:
+            routes[cargo] = options
+    return routes
+
+
 def planning_context(world, retained):
     context = {
         "goal": world.goal,
@@ -58,6 +118,9 @@ def planning_context(world, retained):
     }
     if world.order_manifest:
         context["orders"] = world.order_manifest
+    equipment = loading_equipment(world)
+    if equipment:
+        context["loading_equipment_by_required_cargo"] = equipment
     return context
 
 

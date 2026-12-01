@@ -22,17 +22,17 @@
       "content": "Deliver Bag 47 to the addressed coaches and sign every waybill before releasing one train."
     },
     {
-      "id": "fc_02a4116a6cc53477016b084d2e985c8195b599df0edfb881c9",
+      "id": "fc_0bc7fb2a78e5bb71016b0ed78d70888194b92561db10be11e7",
       "type": "function_call",
       "status": "completed",
       "arguments": "{}",
-      "call_id": "call_P6Ty67zuTKVPXsb6PJV7r6Pv",
+      "call_id": "call_BMQjRCoE0YtlZkLuxkhhA6uJ",
       "name": "read_dispatch_graph"
     },
     {
       "type": "function_call_output",
-      "call_id": "call_P6Ty67zuTKVPXsb6PJV7r6Pv",
-      "output": "{\"goal\": \"Deliver Bag 47 to the addressed coaches and sign every waybill before releasing one train.\", \"terminal\": \"depart\", \"world\": {\"signal\": \"red\", \"47/cargo\": \"platform\", \"47/manifest\": \"unsigned\", \"forks\": \"offline\", \"47/hatch\": \"open\", \"47/address\": \"matched\", \"47/clearance\": \"fits\", \"47/lift\": \"connected\", \"interface\": \"unavailable\"}, \"current_holder\": \"Skim\", \"destination\": \"Junction Mail\", \"retained\": {\"47/manifest\": {\"actor\": \"Patch\", \"after\": []}}, \"instrument_interfaces\": [{\"robot\": \"Patch\", \"instrument\": \"Inspection probe\", \"fits\": \"Test socket\", \"needs\": \"Hex collar\", \"tool\": \"Jack forks\", \"patient\": \"Jack\"}], \"operators\": {\"47/collect\": {\"requires\": {\"47/cargo\": \"shelf\"}, \"establishes\": {\"47/cargo\": \"picked\"}, \"effort\": 2, \"eligible_and_approach\": {\"Wick\": 2}}, \"47/stage\": {\"requires\": {\"47/cargo\": \"picked\"}, \"establishes\": {\"47/cargo\": \"staged\"}, \"effort\": 2, \"eligible_and_approach\": {\"Wick\": 7}}, \"47/cross\": {\"requires\": {\"47/cargo\": \"staged\", \"47/hatch\": \"open\", \"47/clearance\": \"fits\"}, \"establishes\": {\"47/cargo\": \"platform\"}, \"effort\": 2, \"eligible_and_approach\": {\"Skim\": 6}}, \"47/manifest\": {\"requires\": {\"47/manifest\": \"unsigned\", \"47/address\": \"matched\"}, \"establishes\": {\"47/manifest\": \"signed\"}, \"effort\": 2, \"eligible_and_approach\": {\"Patch\": 2, \"Jack\": 3, \"Skim\": 5}}, \"47/repair\": {\"requires\": {\"forks\": \"offline\", \"interface\": \"fits\"}, \"establishes\": {\"forks\": \"online\"}, \"effort\": 4, \"eligible_and_approach\": {}}, \"47/load\": {\"requires\": {\"47/cargo\": \"platform\", \"forks\": \"online\", \"47/address\": \"matched\"}, \"establishes\": {\"47/cargo\": \"aboard\"}, \"effort\": 4, \"eligible_and_approach\": {\"Jack\": 1}}, \"47/hoist\": {\"requires\": {\"47/cargo\": \"platform\", \"47/lift\": \"connected\", \"47/address\": \"matched\"}, \"establishes\": {\"47/cargo\": \"aboard\"}, \"effort\": 16, \"eligible_and_approach\": {\"Skim\": 8}}, \"depart\": {\"requires\": {\"signal\": \"red\", \"47/cargo\": \"aboard\", \"47/manifest\": \"signed\", \"47/address\": \"matched\"}, \"establishes\": {\"signal\": \"green\"}, \"effort\": 1, \"eligible_and_approach\": {\"Signal box\": 0}}}, \"orders\": {\"47\": {\"holder\": \"Skim\", \"coach\": \"Coach A\", \"address\": \"Northport\", \"waybill\": \"unsigned\"}}}"
+      "call_id": "call_BMQjRCoE0YtlZkLuxkhhA6uJ",
+      "output": "{\"goal\": \"Deliver Bag 47 to the addressed coaches and sign every waybill before releasing one train.\", \"terminal\": \"depart\", \"world\": {\"signal\": \"red\", \"47/cargo\": \"platform\", \"47/manifest\": \"unsigned\", \"forks\": \"offline\", \"47/hatch\": \"open\", \"47/address\": \"matched\", \"47/clearance\": \"fits\", \"47/lift\": \"connected\", \"interface\": \"unavailable\"}, \"current_holder\": \"Skim\", \"destination\": \"Junction Mail\", \"retained\": {\"47/manifest\": {\"actor\": \"Patch\", \"after\": []}}, \"instrument_interfaces\": [{\"robot\": \"Patch\", \"instrument\": \"Inspection probe\", \"fits\": \"Test socket\", \"needs\": \"Hex collar\", \"tool\": \"Jack forks\", \"patient\": \"Jack\"}], \"operators\": {\"47/collect\": {\"requires\": {\"47/cargo\": \"shelf\"}, \"establishes\": {\"47/cargo\": \"picked\"}, \"effort\": 2, \"eligible_and_approach\": {\"Wick\": 2}}, \"47/stage\": {\"requires\": {\"47/cargo\": \"picked\"}, \"establishes\": {\"47/cargo\": \"staged\"}, \"effort\": 2, \"eligible_and_approach\": {\"Wick\": 7}}, \"47/cross\": {\"requires\": {\"47/cargo\": \"staged\", \"47/hatch\": \"open\", \"47/clearance\": \"fits\"}, \"establishes\": {\"47/cargo\": \"platform\"}, \"effort\": 2, \"eligible_and_approach\": {\"Skim\": 6}}, \"47/manifest\": {\"requires\": {\"47/manifest\": \"unsigned\", \"47/address\": \"matched\"}, \"establishes\": {\"47/manifest\": \"signed\"}, \"effort\": 2, \"eligible_and_approach\": {\"Patch\": 2, \"Jack\": 3, \"Skim\": 5}}, \"47/repair\": {\"requires\": {\"forks\": \"offline\", \"interface\": \"fits\"}, \"establishes\": {\"forks\": \"online\"}, \"effort\": 4, \"eligible_and_approach\": {}}, \"47/load\": {\"requires\": {\"47/cargo\": \"platform\", \"forks\": \"online\", \"47/address\": \"matched\"}, \"establishes\": {\"47/cargo\": \"aboard\"}, \"effort\": 4, \"eligible_and_approach\": {\"Jack\": 1}}, \"47/hoist\": {\"requires\": {\"47/cargo\": \"platform\", \"47/lift\": \"connected\", \"47/address\": \"matched\"}, \"establishes\": {\"47/cargo\": \"aboard\"}, \"effort\": 16, \"eligible_and_approach\": {\"Skim\": 8}}, \"depart\": {\"requires\": {\"signal\": \"red\", \"47/cargo\": \"aboard\", \"47/manifest\": \"signed\", \"47/address\": \"matched\"}, \"establishes\": {\"signal\": \"green\"}, \"effort\": 1, \"eligible_and_approach\": {\"Signal box\": 0}}}, \"orders\": {\"47\": {\"holder\": \"Skim\", \"coach\": \"Coach A\", \"address\": \"Northport\", \"waybill\": \"unsigned\"}}, \"loading_equipment_by_required_cargo\": {\"47/cargo\": {\"47/load\": \"Candidate equipment operators: Jack. forks is offline. This route requires online. 47/repair establishes forks=online. Eligible robots: none. Patch carries Inspection probe for Test socket. The carriage needs Hex collar.\", \"47/hoist\": \"Candidate equipment operators: Skim. 47/lift is connected. This route requires connected.\"}}}"
     }
   ],
   "schemas": {
@@ -122,7 +122,7 @@
     {
       "tool": "read_dispatch_graph",
       "history_length": 2,
-      "ms": 1282,
+      "ms": 1154,
       "model": "gpt-6-luna",
       "usage": {
         "input_tokens": 266,
@@ -142,44 +142,44 @@
     {
       "tool": "propose_dag",
       "history_length": 4,
-      "ms": 1985,
+      "ms": 8587,
       "model": "gpt-6-luna",
       "usage": {
-        "input_tokens": 1134,
+        "input_tokens": 1224,
         "input_tokens_details": {
           "cache_write_tokens": 0,
-          "cached_tokens": 0
+          "cached_tokens": 1098
         },
-        "output_tokens": 69,
+        "output_tokens": 421,
         "output_tokens_details": {
-          "reasoning_tokens": 0
+          "reasoning_tokens": 350
         },
-        "total_tokens": 1203
+        "total_tokens": 1645
       },
       "response_status": "completed",
-      "arguments": "{\"steps\":[{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"47/hoist\",\"after\":[],\"actor\":\"Skim\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/hoist\"],\"actor\":\"Signal box\"}]}"
+      "arguments": "{\"steps\":[{\"op\":\"47/hoist\",\"after\":[],\"actor\":\"Skim\"},{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"depart\",\"after\":[\"47/hoist\",\"47/manifest\"],\"actor\":\"Signal box\"}]}"
     }
   ],
   "attempts": [
     {
-      "arguments": "{\"steps\":[{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"47/hoist\",\"after\":[],\"actor\":\"Skim\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/hoist\"],\"actor\":\"Signal box\"}]}",
+      "arguments": "{\"steps\":[{\"op\":\"47/hoist\",\"after\":[],\"actor\":\"Skim\"},{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"depart\",\"after\":[\"47/hoist\",\"47/manifest\"],\"actor\":\"Signal box\"}]}",
       "proposal": {
         "steps": [
-          {
-            "op": "47/manifest",
-            "after": [],
-            "actor": "Patch"
-          },
           {
             "op": "47/hoist",
             "after": [],
             "actor": "Skim"
           },
           {
+            "op": "47/manifest",
+            "after": [],
+            "actor": "Patch"
+          },
+          {
             "op": "depart",
             "after": [
-              "47/manifest",
-              "47/hoist"
+              "47/hoist",
+              "47/manifest"
             ],
             "actor": "Signal box"
           }
@@ -187,23 +187,23 @@
       },
       "model": "gpt-6-luna",
       "usage": {
-        "input_tokens": 1134,
+        "input_tokens": 1224,
         "input_tokens_details": {
           "cache_write_tokens": 0,
-          "cached_tokens": 0
+          "cached_tokens": 1098
         },
-        "output_tokens": 69,
+        "output_tokens": 421,
         "output_tokens_details": {
-          "reasoning_tokens": 0
+          "reasoning_tokens": 350
         },
-        "total_tokens": 1203
+        "total_tokens": 1645
       },
       "verdict": "accepted",
       "feedback": "",
-      "validation_ms": 3.93,
+      "validation_ms": 4.03,
       "bindings": {
-        "47/manifest": "Patch",
         "47/hoist": "Skim",
+        "47/manifest": "Patch",
         "depart": "Signal box"
       },
       "effort": 29
@@ -211,17 +211,17 @@
   ],
   "execution": [
     {
-      "op": "47/manifest",
-      "actor": "Patch",
-      "effects": {
-        "47/manifest": "signed"
-      }
-    },
-    {
       "op": "47/hoist",
       "actor": "Skim",
       "effects": {
         "47/cargo": "aboard"
+      }
+    },
+    {
+      "op": "47/manifest",
+      "actor": "Patch",
+      "effects": {
+        "47/manifest": "signed"
       }
     },
     {
@@ -247,8 +247,8 @@
   },
   "correct": true,
   "first_correct": true,
-  "tokens": 1484,
-  "model_ms": 3267,
-  "validation_ms": 3.93,
+  "tokens": 1926,
+  "model_ms": 9741,
+  "validation_ms": 4.03,
   "decision_sha256": "7e911ed8f14de599f455c2f32aed2f8523c26a457d87ece7e77011ae5ff8e1b7"
 }

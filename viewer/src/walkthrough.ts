@@ -33,7 +33,7 @@ const steps: Step[] = [
   },
   {
     target: "proof",
-    title: "Ask Relate",
+    title: "Inspect this step",
     side: "left",
     instruction:
       "Click Query graph. Playback pauses so you can inspect what the graph knew at this step.",

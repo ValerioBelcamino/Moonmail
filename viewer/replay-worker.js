@@ -15,12 +15,14 @@ function eventRows(question, event) {
   if (question === "actions") {
     return event.planGraph.nodes.map(n => ({ action: n.uid, actor: n.actor, status: n.state }));
   }
-  const { operators, world } = event.modelInput;
+  const { operators, world, loading_equipment_by_required_cargo: cargo } = event.modelInput;
+  const equipment = Object.assign({}, ...Object.values(cargo ?? {}));
   return Object.entries(operators).map(([operation, spec]) => ({
     operation,
     candidates: Object.keys(spec.eligible_and_approach).sort().join(", ") || "None",
     unmet_at_read: Object.entries(spec.requires).filter(([key, value]) => world[key] !== value)
       .map(([key, value]) => `${key}=${value} (now ${world[key]})`).join(", ") || "All guards met",
+    ...(cargo && { loading_equipment: equipment[operation] ?? "—" }),
   }));
 }
 
@@ -53,7 +55,9 @@ self.onmessage = async ({ data: { reel, tick, question, statement } }) => {
       rows = eventRows(question, event);
     }
     const truncated = !question && rows.length > 100;
+    const notes = question === "candidates" && graph.equipment_notes?.[event_tick];
     self.postMessage({ database: reel + ".rl", query, bindings, event_tick,
+      ...(notes && { equipment_notes: notes }),
       rows: truncated ? rows.slice(0, 100) : rows, truncated });
   } catch (error) {
     self.postMessage({ error: error.message || String(error) });

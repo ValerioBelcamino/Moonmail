@@ -24,65 +24,71 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 1
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | Hold the train | Hold the train |
 | Validator | Confirmed hold | Confirmed hold |
 | Executed assignments for Bag 47 | — | — |
 | Final facts | Signal red · 1/3 aboard (68) · 1/3 signed | Signal red · 1/3 aboard (68) · 1/3 signed |
 | Expected outcome reached | Yes | Yes |
-| Total tokens | 2,991 | 6,211 |
-| Model time / validator time | 9.67 s / 0 ms | 8.82 s / 0 ms |
+| Total tokens | 2,955 | 6,211 |
+| Model time / validator time | 5.51 s / 0 ms | 8.82 s / 0 ms |
 | Evidence | [Raw trace](relate-1.json) · [Final Relate file, gzip](relate-1.rl.gz) | [Raw trace](flat-1.json) · [Final Relate file, gzip](flat-1.rl.gz) |
 
 ### Trial 2
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | Hold the train | Hold the train |
 | Validator | Confirmed hold | Confirmed hold |
 | Executed assignments for Bag 47 | — | — |
 | Final facts | Signal red · 1/3 aboard (68) · 1/3 signed | Signal red · 1/3 aboard (68) · 1/3 signed |
 | Expected outcome reached | Yes | Yes |
-| Total tokens | 3,001 | 6,282 |
-| Model time / validator time | 9.28 s / 0 ms | 9.03 s / 0 ms |
+| Total tokens | 2,969 | 6,282 |
+| Model time / validator time | 9.29 s / 0 ms | 9.03 s / 0 ms |
 | Evidence | [Raw trace](relate-2.json) · [Final Relate file, gzip](relate-2.rl.gz) | [Raw trace](flat-2.json) · [Final Relate file, gzip](flat-2.rl.gz) |
 
 ### Trial 3
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | Hold the train | Hold the train |
 | Validator | Confirmed hold | Confirmed hold |
 | Executed assignments for Bag 47 | — | — |
 | Final facts | Signal red · 1/3 aboard (68) · 1/3 signed | Signal red · 1/3 aboard (68) · 1/3 signed |
 | Expected outcome reached | Yes | Yes |
-| Total tokens | 2,909 | 6,180 |
-| Model time / validator time | 7.48 s / 0 ms | 7.59 s / 0 ms |
+| Total tokens | 2,968 | 6,180 |
+| Model time / validator time | 5.42 s / 0 ms | 7.59 s / 0 ms |
 | Evidence | [Raw trace](relate-3.json) · [Final Relate file, gzip](relate-3.rl.gz) | [Raw trace](flat-3.json) · [Final Relate file, gzip](flat-3.rl.gz) |
 
 ### Trial 4
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
-| Draft 1 | 2 × cross hatch, 3 × sign, 2 × load coach, use station hoist, release train | Hold the train |
-| Validator | Rejected. 47/cross requires 47/cargo=staged; no causal predecessor establishes it | Confirmed hold |
-| Draft 2 | hand off, 2 × cross hatch, 3 × sign, 2 × load coach, use station hoist, release train | — |
-| Validator | Rejected. 47/stage requires 47/cargo=picked; no causal predecessor establishes it | — |
-| Draft 3 | pick up, hand off, 2 × cross hatch, 3 × sign, 2 × load coach, use station hoist, release train | — |
-| Validator | Rejected. 47/collect requires 47/cargo=shelf; no causal predecessor establishes it | — |
-| Draft 4 | Hold the train | — |
-| Validator | Confirmed hold | — |
+| Draft 1 | Hold the train | Hold the train |
+| Validator | Confirmed hold | Confirmed hold |
 | Executed assignments for Bag 47 | — | — |
 | Final facts | Signal red · 1/3 aboard (68) · 1/3 signed | Signal red · 1/3 aboard (68) · 1/3 signed |
 | Expected outcome reached | Yes | Yes |
-| Total tokens | 11,951 | 6,292 |
-| Model time / validator time | 19.80 s / 18 ms | 8.75 s / 0 ms |
+| Total tokens | 2,928 | 6,292 |
+| Model time / validator time | 7.78 s / 0 ms | 8.75 s / 0 ms |
 | Evidence | [Raw trace](relate-4.json) · [Final Relate file, gzip](relate-4.rl.gz) | [Raw trace](flat-4.json) · [Final Relate file, gzip](flat-4.rl.gz) |
 
 ## What the planners could see
 
-[Full-state input](flat-input.json) · [Relate input](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
+[Full-state prompt](flat-input.json) · [Graph-selected context](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
+
+<details>
+<summary>Loading routes supplied to the graph-informed planner</summary>
+
+| Bag | Loading action | Equipment at the checkpoint |
+| --- | --- | --- |
+| 47 | load coach | Jack’s forks are offline. No robot can repair them. Patch’s inspection probe fits a test socket. The carriage has a hex collar. |
+| 47 | use station hoist | Skim can use the station hoist for Coach A. |
+| 52 | load coach | Jack’s forks are offline. No robot can repair them. Patch’s inspection probe fits a test socket. The carriage has a hex collar. |
+| 52 | use station hoist | The station hoist does not reach Coach B. |
+
+</details>
 
 <details>
 <summary>Loading carriages at the checkpoint (3 rows)</summary>
@@ -119,7 +125,7 @@ MATCH (r:Robot)-[:MOUNTS]->(i:Instrument)-[:FITS]->(port:Interface),
 </details>
 
 <details>
-<summary>Connected hoist (1 rows)</summary>
+<summary>Connected hoist (1 row)</summary>
 
 ```cypher
 MATCH (l:LoadingLift)-[:FEEDS]->(c:Station)<-[:DELIVER_TO]-(o:Order),

@@ -12,7 +12,7 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 1
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | 6 × pick up, 6 × hand off, 6 × cross hatch, 6 × load coach, 6 × sign, release train | 6 × pick up, 6 × hand off, 6 × cross hatch, 6 × sign, 6 × load coach, release train |
 | Validator | Accepted | Accepted |
@@ -24,7 +24,7 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 2
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | 6 × pick up, 6 × hand off, 6 × cross hatch, 6 × load coach, 6 × sign, release train | 6 × pick up, 6 × hand off, 6 × cross hatch, 6 × sign, 6 × load coach, release train |
 | Validator | Accepted | Rejected. 47/cross supplies no precondition of 47/manifest. Keep the branches independent. |
@@ -38,7 +38,7 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 3
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | 6 × pick up, 6 × hand off, 6 × cross hatch, 6 × load coach, 6 × sign, release train | 6 × pick up, 6 × hand off, 6 × cross hatch, 6 × sign, 6 × load coach, release train |
 | Validator | Accepted | Rejected. 47/cross supplies no precondition of 47/manifest. Keep the branches independent. |
@@ -49,14 +49,14 @@ Each row compares independent model calls on the same saved world. Drafts summar
 | Draft 4 | — | 6 × pick up, 6 × hand off, 6 × cross hatch, 6 × sign, 6 × load coach, release train |
 | Validator | — | Rejected. 96/manifest has no eligible body in the graph • Signal box cannot perform 96/manifest |
 | Final facts | Signal green · 6/6 aboard · 6/6 signed | Signal red · 0/6 aboard · 0/6 signed |
-| Expected outcome reached | Yes | No · exhausted |
+| Expected outcome reached | Yes | Failed after 4 proposals |
 | Total tokens | 4,817 | 36,976 |
 | Model time / validator time | 9.57 s / 27 ms | 34.55 s / 75 ms |
 | Evidence | [Raw trace](relate-3.json) · [Final Relate file, gzip](relate-3.rl.gz) | [Raw trace](flat-3.json) · [Final Relate file, gzip](flat-3.rl.gz) |
 
 ## What the planners could see
 
-[Full-state input](flat-input.json) · [Relate input](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
+[Full-state prompt](flat-input.json) · [Graph-selected context](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
 
 <details>
 <summary>Delivery routes (6 rows)</summary>

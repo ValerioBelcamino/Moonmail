@@ -35,8 +35,8 @@
       [28.37, 29.73, "Signing can still go ahead."],
       [32.05, 33.94, "The orchestrator reads the changed graph."],
       [34.63, 37.05, "Patch has a driver that fits the broken collar."],
-      [37.57, 39.89, "The model adds a repair before loading"],
-      [40.18, 41.26, "and keeps the signature."],
+      [37.59, 39.89, "The model adds a repair before loading."],
+      [40.64, 42.24, "Jack keeps the signing job."],
       [42.91, 44.55, "Jack signs with his scanner."],
       [46.98, 48.34, "Patch tightens the collar."],
       [51.27, 52.72, "Once the graph records the repair,"],
@@ -84,7 +84,7 @@
     "captions": [
       [0.61, 3.49, "Now let’s follow the train into a bigger depot."],
       [3.91, 5.95, "Three deliveries, nine robots."],
-      [6.52, 8.74, "The orchestrator runs the same graph query."],
+      [6.39, 8.78, "The same planning tool reads all three orders."],
       [9.37, 10.99, "The model proposes the plan."],
       [11.41, 14.98, "Relate shows which robot\ncan do each job, and when."]
     ]

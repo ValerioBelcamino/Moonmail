@@ -1476,10 +1476,10 @@ def fleet_graph(c, t, e, first_wave):
     )
     c.drawCircle(0, 0, 541, shade)
     c.restore()
-    label(c, "Final action graph", 63, 160, 45, "serif", alpha=reveal)
+    label(c, "Final action graph after repair", 63, 160, 45, "serif", alpha=reveal)
     label(
         c,
-        f"{len(plan['nodes'])} actions in Relate",
+        f"{len(plan['nodes'])} actions in Relate · first {len(scale['running'])} jobs highlighted",
         66,
         201,
         25,

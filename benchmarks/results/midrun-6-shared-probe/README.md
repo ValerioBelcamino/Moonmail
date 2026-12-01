@@ -27,27 +27,7 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 1
 
-| Decision | Moonmail with Relate | Full-state baseline |
-| --- | --- | --- |
-| Draft 1 | 4 × sign, use station hoist, 3 × cross hatch, 3 × load coach, release train | Hold the train |
-| Bag 74 load waits for | cross hatch (Bag 74) | Hold requested |
-| Validator | Rejected. Preserve the existing predecessors of 74/load. | Confirmed hold |
-| Draft 2 | 4 × sign, use station hoist, 3 × cross hatch, 3 × load coach, release train | — |
-| Bag 74 load waits for | cross hatch (Bag 74) | — |
-| Validator | Rejected. Preserve the existing predecessors of 74/load. | — |
-| Draft 3 | Hold the train | — |
-| Bag 74 load waits for | Hold requested | — |
-| Validator | Confirmed hold | — |
-| Executed assignments for Bag 47 | — | — |
-| Final facts | Signal red · 2/6 aboard (68, 96) · 2/6 signed | Signal red · 2/6 aboard (68, 96) · 2/6 signed |
-| Expected outcome reached | Yes | Yes |
-| Total tokens | 15,536 | 10,241 |
-| Model time / validator time | 21.35 s / 8 ms | 9.30 s / 0 ms |
-| Evidence | [Raw trace](relate-1.json) · [Final Relate file, gzip](relate-1.rl.gz) | [Raw trace](flat-1.json) · [Final Relate file, gzip](flat-1.rl.gz) |
-
-### Trial 2
-
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | Hold the train | Hold the train |
 | Bag 74 load waits for | Hold requested | Hold requested |
@@ -55,56 +35,77 @@ Each row compares independent model calls on the same saved world. Drafts summar
 | Executed assignments for Bag 47 | — | — |
 | Final facts | Signal red · 2/6 aboard (68, 96) · 2/6 signed | Signal red · 2/6 aboard (68, 96) · 2/6 signed |
 | Expected outcome reached | Yes | Yes |
-| Total tokens | 4,633 | 10,289 |
-| Model time / validator time | 6.85 s / 0 ms | 9.49 s / 0 ms |
-| Evidence | [Raw trace](relate-2.json) · [Final Relate file, gzip](relate-2.rl.gz) | [Raw trace](flat-2.json) · [Final Relate file, gzip](flat-2.rl.gz) |
+| Total tokens | 4,895 | 10,241 |
+| Model time / validator time | 7.97 s / 0 ms | 9.30 s / 0 ms |
+| Evidence | [Raw trace](relate-1.json) · [Final Relate file, gzip](relate-1.rl.gz) | [Raw trace](flat-1.json) · [Final Relate file, gzip](flat-1.rl.gz) |
 
-### Trial 3
+### Trial 2
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
-| Draft 1 | 4 × sign, use station hoist, 3 × cross hatch, 2 × load coach, release train | Hold the train |
+| Draft 1 | 5 × sign, use station hoist, 3 × cross hatch, 3 × load coach, repair carriage, release train | Hold the train |
 | Bag 74 load waits for | cross hatch (Bag 74) | Hold requested |
 | Validator | Rejected. Preserve the existing predecessors of 74/load. | Confirmed hold |
-| Draft 2 | 4 × sign, use station hoist, 2 × cross hatch, 3 × load coach, release train | — |
-| Bag 74 load waits for | Ready now | — |
-| Validator | Rejected. 52/load requires forks=online; no causal predecessor establishes it | — |
+| Draft 2 | 5 × sign, use station hoist, 2 × cross hatch, repair carriage, 3 × load coach, release train | — |
+| Bag 74 load waits for | No prerequisite proposed | — |
+| Validator | Rejected. 52/manifest requires 52/manifest=unsigned; no causal predecessor establishes it | — |
 | Draft 3 | Hold the train | — |
 | Bag 74 load waits for | Hold requested | — |
 | Validator | Confirmed hold | — |
 | Executed assignments for Bag 47 | — | — |
 | Final facts | Signal red · 2/6 aboard (68, 96) · 2/6 signed | Signal red · 2/6 aboard (68, 96) · 2/6 signed |
 | Expected outcome reached | Yes | Yes |
-| Total tokens | 15,360 | 10,149 |
-| Model time / validator time | 20.70 s / 29 ms | 6.96 s / 0 ms |
+| Total tokens | 16,837 | 10,289 |
+| Model time / validator time | 25.09 s / 11 ms | 9.49 s / 0 ms |
+| Evidence | [Raw trace](relate-2.json) · [Final Relate file, gzip](relate-2.rl.gz) | [Raw trace](flat-2.json) · [Final Relate file, gzip](flat-2.rl.gz) |
+
+### Trial 3
+
+| Decision | Graph-selected context | Full-state prompt |
+| --- | --- | --- |
+| Draft 1 | Hold the train | Hold the train |
+| Bag 74 load waits for | Hold requested | Hold requested |
+| Validator | Confirmed hold | Confirmed hold |
+| Executed assignments for Bag 47 | — | — |
+| Final facts | Signal red · 2/6 aboard (68, 96) · 2/6 signed | Signal red · 2/6 aboard (68, 96) · 2/6 signed |
+| Expected outcome reached | Yes | Yes |
+| Total tokens | 4,881 | 10,149 |
+| Model time / validator time | 5.25 s / 0 ms | 6.96 s / 0 ms |
 | Evidence | [Raw trace](relate-3.json) · [Final Relate file, gzip](relate-3.rl.gz) | [Raw trace](flat-3.json) · [Final Relate file, gzip](flat-3.rl.gz) |
 
 ### Trial 4
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
-| Draft 1 | 4 × sign, 2 × cross hatch, 2 × load coach, 2 × use station hoist, release train | Hold the train |
-| Bag 74 load waits for | Ready now | Hold requested |
-| Validator | Rejected. Every proposed operation must contribute to depart. | Confirmed hold |
-| Draft 2 | 4 × sign, 2 × cross hatch, 2 × load coach, 2 × use station hoist, release train | — |
-| Bag 74 load waits for | Ready now | — |
-| Validator | Rejected. 47/manifest supplies no precondition of 47/hoist. Keep the branches independent. | — |
-| Draft 3 | 4 × sign, 2 × cross hatch, 2 × load coach, 2 × use station hoist, release train | — |
-| Bag 74 load waits for | Ready now | — |
-| Validator | Rejected. 52/load requires forks=online; no causal predecessor establishes it | — |
-| Draft 4 | Hold the train | — |
-| Bag 74 load waits for | Hold requested | — |
-| Validator | Confirmed hold | — |
+| Draft 1 | Hold the train | Hold the train |
+| Bag 74 load waits for | Hold requested | Hold requested |
+| Validator | Confirmed hold | Confirmed hold |
 | Executed assignments for Bag 47 | — | — |
 | Final facts | Signal red · 2/6 aboard (68, 96) · 2/6 signed | Signal red · 2/6 aboard (68, 96) · 2/6 signed |
 | Expected outcome reached | Yes | Yes |
-| Total tokens | 21,100 | 10,390 |
-| Model time / validator time | 22.52 s / 10 ms | 11.10 s / 0 ms |
+| Total tokens | 4,955 | 10,390 |
+| Model time / validator time | 6.30 s / 0 ms | 11.10 s / 0 ms |
 | Evidence | [Raw trace](relate-4.json) · [Final Relate file, gzip](relate-4.rl.gz) | [Raw trace](flat-4.json) · [Final Relate file, gzip](flat-4.rl.gz) |
 
 ## What the planners could see
 
-[Full-state input](flat-input.json) · [Relate input](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
+[Full-state prompt](flat-input.json) · [Graph-selected context](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
+
+<details>
+<summary>Loading routes supplied to the graph-informed planner</summary>
+
+| Bag | Loading action | Equipment at the checkpoint |
+| --- | --- | --- |
+| 47 | load coach | Jack’s forks are offline. No robot can repair them. Patch’s inspection probe fits a test socket. The carriage has a hex collar. |
+| 47 | use station hoist | Skim can use the station hoist for Coach A. |
+| 52 | load coach | Jack’s forks are offline. No robot can repair them. Patch’s inspection probe fits a test socket. The carriage has a hex collar. |
+| 52 | use station hoist | The station hoist does not reach Coach B. |
+| 74 | load coach | Fern’s forks are online. |
+| 74 | use station hoist | The station hoist does not reach Coach D. |
+| 81 | load coach | Jack’s forks are offline. No robot can repair them. Patch’s inspection probe fits a test socket. The carriage has a hex collar. |
+| 81 | use station hoist | The station hoist does not reach Coach E. |
+
+</details>
 
 <details>
 <summary>Loading carriages at the checkpoint (6 rows)</summary>
@@ -144,7 +145,7 @@ MATCH (r:Robot)-[:MOUNTS]->(i:Instrument)-[:FITS]->(port:Interface),
 </details>
 
 <details>
-<summary>Connected hoist (1 rows)</summary>
+<summary>Connected hoist (1 row)</summary>
 
 ```cypher
 MATCH (l:LoadingLift)-[:FEEDS]->(c:Station)<-[:DELIVER_TO]-(o:Order),

@@ -12,6 +12,7 @@ from moonmail.mail_agent import propose
 from moonmail.mail_episode import MailRun
 from moonmail.mail_planning import InvalidPlan, local_plan, verify
 from moonmail.mail_store import READY, refresh, seed_mail
+from moonmail.recordings import inspect_store
 
 
 @pytest.fixture
@@ -22,10 +23,10 @@ def station(tmp_path):
         yield db, scene
 
 
-@pytest.mark.parametrize("archived", [False, True])
-def test_lifting_requires_a_working_mounted_carriage(station, archived):
+@pytest.mark.parametrize("with_skill_metadata", [True, False])
+def test_lifting_requires_a_working_mounted_carriage(station, with_skill_metadata):
     db, scene = station
-    if archived:
+    if not with_skill_metadata:
         db.execute("MATCH (s:Skill {id:'Fork'}) SET s.requires_tool=null,s.label=null")
 
     direct = local_plan(refresh(db, scene), {})
@@ -146,6 +147,19 @@ def test_revision_and_transactional_custody(tmp_path, kit, recovery, middle):
     )
     assert e["outcome"] == "delivered"
     plans = [x for x in e["events"] if x["kind"] == "decision"]
+    initial, after_fault = [x["modelInput"] for x in e["events"] if x["kind"] == "read"]
+    assert "loading_equipment_by_required_cargo" not in initial
+    routes = after_fault["loading_equipment_by_required_cargo"]["cargo"]
+    assert "lift is connected" in routes["hoist"]
+    eligible = "Patch" if kit == "driver" else "none"
+    assert f"Eligible robots: {eligible}." in routes["load"]
+    evidence = inspect_store(tmp_path / e["id"] / "episode.rl", "candidates")
+    loading_row = next(row for row in evidence["rows"] if row["operation"] == "load")
+    assert loading_row["loading_equipment"] == routes["load"]
+    notes = evidence["equipment_notes"]
+    assert "Jack’s forks are offline" in notes["load"]
+    assert ("Patch can repair them" if kit == "driver" else "No robot can repair them") in notes["load"]
+    assert "Skim can use the station hoist" in notes["hoist"]
     fault = next(x for x in e["events"] if x["kind"] == "fork fault")
     assert {r["uid"]: r["effect"] for r in fault["proof"]["rows"]} == {
         "1/load": "INVALIDATES",

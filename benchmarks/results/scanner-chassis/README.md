@@ -12,11 +12,11 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 1
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | 3 × pick up, 3 × hand off, 3 × cross hatch, 3 × load coach, 3 × sign, release train | 3 × pick up, 3 × hand off, 3 × cross hatch, 3 × sign, 3 × load coach, release train |
 | Validator | Accepted | Accepted |
-| Executed assignments for Bag 47 | Ink · sign | Ink · sign |
+| Executed assignments for Bag 47 | Wick · pick up, Ink · sign, Wick · hand off, Skim · cross hatch, Jack · load coach | Wick · pick up, Ink · sign, Wick · hand off, Skim · cross hatch, Jack · load coach |
 | Final facts | Signal green · 3/3 aboard · 3/3 signed | Signal green · 3/3 aboard · 3/3 signed |
 | Expected outcome reached | Yes | Yes |
 | Total tokens | 2,993 | 5,521 |
@@ -25,11 +25,11 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 2
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | 3 × pick up, 3 × hand off, 3 × cross hatch, 3 × load coach, 3 × sign, release train | 3 × pick up, 3 × hand off, 3 × cross hatch, 3 × sign, 3 × load coach, release train |
 | Validator | Accepted | Accepted |
-| Executed assignments for Bag 47 | Ink · sign | Ink · sign |
+| Executed assignments for Bag 47 | Wick · pick up, Ink · sign, Wick · hand off, Skim · cross hatch, Jack · load coach | Wick · pick up, Ink · sign, Wick · hand off, Skim · cross hatch, Jack · load coach |
 | Final facts | Signal green · 3/3 aboard · 3/3 signed | Signal green · 3/3 aboard · 3/3 signed |
 | Expected outcome reached | Yes | Yes |
 | Total tokens | 2,920 | 5,472 |
@@ -38,11 +38,11 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 3
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | 3 × pick up, 3 × hand off, 3 × cross hatch, 3 × load coach, 3 × sign, release train | 3 × pick up, 3 × hand off, 3 × cross hatch, 3 × sign, 3 × load coach, release train |
 | Validator | Accepted | Accepted |
-| Executed assignments for Bag 47 | Ink · sign | Ink · sign |
+| Executed assignments for Bag 47 | Wick · pick up, Ink · sign, Wick · hand off, Skim · cross hatch, Jack · load coach | Wick · pick up, Ink · sign, Wick · hand off, Skim · cross hatch, Jack · load coach |
 | Final facts | Signal green · 3/3 aboard · 3/3 signed | Signal green · 3/3 aboard · 3/3 signed |
 | Expected outcome reached | Yes | Yes |
 | Total tokens | 2,909 | 5,386 |
@@ -51,7 +51,7 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ## What the planners could see
 
-[Full-state input](flat-input.json) · [Relate input](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
+[Full-state prompt](flat-input.json) · [Graph-selected context](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
 
 <details>
 <summary>Delivery routes (3 rows)</summary>
@@ -117,7 +117,7 @@ WHERE r.x>12 RETURN o.id AS bag,r.id AS robot,b.id AS chassis ORDER BY bag,robot
 | --- | --- |
 | Draft 1 | 3 × pick up, 3 × hand off, 3 × cross hatch, 3 × load coach, 3 × sign, release train |
 | Validator | Accepted |
-| Executed assignments for Bag 47 | Ink · sign |
+| Executed assignments for Bag 47 | Wick · pick up, Ink · sign, Wick · hand off, Skim · cross hatch, Jack · load coach |
 | Final facts | Signal green · 3/3 aboard · 3/3 signed |
 | Expected outcome reached | Yes |
 | Evidence | [Raw trace](local-1.json) · [Final Relate file, gzip](local-1.rl.gz) |

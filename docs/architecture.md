@@ -2,7 +2,7 @@
 
 Before the train can leave, Bag 47 must reach Coach B and a robot must sign the delivery slip. The orchestrator needs to find a robot for each job. If the fork carriage breaks, it also needs to know which jobs can still run. Moonmail keeps robot capabilities, live facts and action dependencies in one embedded Relate file per execution. Each accepted plan revision links to the actions it uses, so a later revision can reuse the surviving work. [Film](../moonmail-demo.mp4) · [Run the station](../README.md#run-it)
 
-The picker’s arm reaches 125 cm. The shelf is 110 cm high. The courier can fit through the hatch while carrying the bag. These capabilities exist before any plan does. Compare them with a fact that changes during execution: at step 22, the bag’s holder becomes the courier. Those two kinds of information let the orchestrator answer both “who could do this?” and “who can do it now?” [Picker assignment](http://127.0.0.1:8041/?reel=post&at=4) · [Recorded handoff](http://127.0.0.1:8041/?reel=post&at=22)
+The picker’s arm reaches 125 cm. The shelf is 110 cm high. The courier can fit through the hatch while carrying the bag. These capabilities exist before any plan does. Compare them with a fact that changes during execution: at step 22, the bag’s holder becomes the courier. Those two kinds of information let the orchestrator answer both “who could do this?” and “who can do it now?” [Picker assignment](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=4) · [Recorded handoff](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=22)
 
 ## How the two planners use the graph
 
@@ -23,17 +23,17 @@ sequenceDiagram
     participant E as Executor
     A->>D: read_dispatch_graph
     D->>R: Query facts, eligibility and surviving work
-    R-->>D: Connected context
-    D-->>A: Typed tool result
+    R-->>D: Eligible robots, current facts and surviving jobs
+    D-->>A: Return those facts to the model
     A->>D: propose_dag with actions, actors and predecessors
-    D->>V: Validate draft against the graph projection
+    D->>V: Check the draft against the current facts
     alt Proposal fails
         V-->>D: Counterexample
         D-->>A: Return feedback in the same conversation
         A->>D: Corrected proposal
         D->>V: Validate the new draft
     end
-    V-->>D: Verified dependencies and body bindings
+    V-->>D: Approved action order and robot assignments
     D->>R: Commit the accepted revision
     E->>R: Query eligible work with completed predecessors
     R-->>E: Ready jobs
@@ -46,7 +46,7 @@ In the viewer, **Eligible robots** shows candidates from the first planning read
 
 **Robot bodies** traverses the actual robot, chassis, skill and mount relationships from the run’s Relate file. The selected step supplies the online state of Jack’s carriage. During live execution the inspector reads an atomically published checkpoint. Fault and revision queries apply the playhead tick before returning rows. The optional Cypher editor opens a read-only connection to a completed store. Its example uses the bound `$tick` to select historical events.
 
-The tool adapter assembles the model input with Cypher and passes a typed projection to the orchestrator. Its proposed DAG is an explicit list of operations with an `after` list and a nominated actor or `auto`. The validator checks the allowed operations, graph structure, body bindings, custody and the effects that support each precondition. Failed submissions remain visible as attempts. Only a successful plan is eligible for execution. [Model tool definitions and retry loop](../moonmail/mail_agent.py) · [Causal validation](../moonmail/mail_planning.py) · [Orchestration](../moonmail/mail_episode.py)
+The tool adapter assembles the model input with Cypher and returns the facts and eligible robots to the orchestrator. Its proposed DAG is an explicit list of operations with an `after` list and a nominated actor or `auto`. The validator checks the allowed operations, dependencies, robot assignments, custody and the effects that support each precondition. Failed submissions remain visible as attempts. Only a successful plan is eligible for execution. [Model tool definitions and retry loop](../moonmail/mail_agent.py) · [Causal validation](../moonmail/mail_planning.py) · [Orchestration](../moonmail/mail_episode.py)
 
 ## How a body becomes a planning choice
 
@@ -85,14 +85,14 @@ WHERE r.id IN ['Jack','Patch']
 RETURN r.id AS robot, b.id AS body, s.id AS skill ORDER BY robot
 ```
 
-The loading query checks Jack’s location, the skill accepted by the tray and the height of the destination. Jack reaches 85 cm and the coach sill is 75 cm. For signing, a separate query follows the skill accepted by the desk. That distinction matters when the orchestrator proposes its six actions. Its loading assignment is forced. Its signing assignment can go to either scanner. Jack happens to be the signer in this recording. [Eligibility queries](../moonmail/mail_store.py) · [Read at tick 1](http://127.0.0.1:8041/?reel=post&at=read)
+The loading query checks Jack’s location, the skill accepted by the tray and the height of the destination. Jack reaches 85 cm and the coach sill is 75 cm. For signing, a separate query follows the skill accepted by the desk. That distinction matters when the orchestrator proposes its six actions. Only Jack can load with the forklift. At the start, either Jack or Patch can sign. Jack happens to be the signer in this recording. [Eligibility queries](../moonmail/mail_store.py) · [Read at tick 1](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=read)
 
 | Job | Eligible in the first graph read | Actor in the model’s proposal |
 | --- | --- | --- |
-| Load Coach B | Jack | Jack |
+| Load Coach B with the forklift | Jack | Jack |
 | Sign Waybill 47 | Jack, Patch | Jack |
 
-The model returns six actions and their predecessor lists. Its proposed release depends on **both** loading and signing. The validator checks the proposal before the service stores revision 1. To start loading, the executor needs the addressed cargo on the platform and the carriage online. [Recorded proposal](http://127.0.0.1:8041/?reel=post&at=proposal) · [Action preconditions](../moonmail/mail_planning.py)
+The model returns six actions and their predecessor lists. Its proposed release depends on **both** loading and signing. The validator checks the proposal before the service stores revision 1. To start loading, the executor needs the addressed cargo on the platform and the carriage online. [Recorded proposal](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=proposal) · [Action preconditions](../moonmail/mail_planning.py)
 
 With Patch’s hex driver installed, changing the carriage in the graph gives three different validated plans in the local planner. [Capability and planning tests](../tests/test_mail.py)
 
@@ -102,7 +102,7 @@ With Patch’s hex driver installed, changing the carriage in the graph gives th
 | Mounted and offline | No | Patch reseats the collar, then Jack loads the coach. |
 | Detached | No | Jack drops out of the loading candidates. Skim brings the tray to the station lift. |
 
-Jack keeps his chassis type and scanning skill in all three cases. At tick 26 the executor records a carriage fault, invalidates the load and follows its dependency to the departure. Jack’s pending signature survives. At tick 27 the orchestrator can still see which robot could load **after repair**, along with the failed condition that its next proposal must resolve. Detachment is a separate case covered by the capability tests. [Fault impact](http://127.0.0.1:8041/?reel=post&at=fault) · [Next model input](http://127.0.0.1:8041/?reel=post&at=reread) · [Capability tests](../tests/test_mail.py)
+Jack keeps his chassis type and scanning skill in all three cases. At tick 26 the executor records a carriage fault, invalidates the load and follows its dependency to the departure. Jack keeps the pending signing job. At tick 27 the orchestrator can still see which robot could load **after repair**, along with the failed condition that its next proposal must resolve. Detachment is a separate case covered by the capability tests. [Fault impact](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=fault) · [Next model input](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=reread) · [Capability tests](../tests/test_mail.py)
 
 ## What persists
 
@@ -121,24 +121,26 @@ The application finds grid paths and reserves bodies and cells for concurrent jo
 
 The executor records the observation and updates the current facts. The dispatcher checks the pending actions in the accepted revision. If a required value no longer holds and no pending predecessor will establish it, the observation invalidates that action. Following `DEPENDS_ON` finds downstream jobs that must also be reconsidered. Completed actions and unaffected pending assignments keep their identities. [Precondition checks and dependency traversal](../moonmail/mail_store.py)
 
-The LLM receives the new facts, eligible actors and surviving assignments. It proposes a continuation and the validator checks it against that state. A rejected proposal returns a reason the LLM can use for a retry. Execution resumes from an accepted revision. If the dispatcher cannot find a verified path to the goal, it records a hold. [Revision and hold logic](../moonmail/mail_episode.py)
+The LLM receives the current facts, eligible robots and surviving assignments. In live runs and the benchmark, after a fork failure, the graph read groups the loading routes for every bag the goal still requires aboard. For each route it gives the assigned carriage’s condition or the hoist connection to that bag’s coach. A broken carriage also shows which action can restore it, the mechanic’s mounted tool and whether any robot is eligible to make the repair. Bags already aboard are left out of this part of the read. [Planning tool](../moonmail/mail_agent.py) · [Six-bag model input](../benchmarks/results/midrun-6-shared-driver/relate-input.json)
+
+The LLM chooses the continuation and the validator checks it. An invalid proposal goes back to the LLM with the failed condition. An empty proposal asks to hold the train. The dispatcher confirms a hold only when its symbolic planner also finds no feasible plan. [Proposal and hold checks](../moonmail/mail_agent.py)
 
 ## A decision you can reproduce
 
-**Change only the mechanic’s tool. Does the recovery change, and does independent work keep its assignment?** The two one-order recordings use the same four robots, layout seed, delivery goal and fork failure. In both, Bag 47 needs to reach Coach B and its waybill needs a signature. Wick can reach the shelf, Skim fits the hatch and the orchestrator nominates Jack to load and sign. At the breakdown, choose Patch’s tool to replay either continuation. [Compare the two recoveries](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=fault) · [Initial facts](http://127.0.0.1:8041/?reel=post) · [Model input](http://127.0.0.1:8041/?reel=post&at=read)
+**Change only the mechanic’s tool. Does the recovery change, and does independent work keep its assignment?** The two one-order recordings use the same four robots, layout seed, delivery goal and fork failure. In both, Bag 47 needs to reach Coach B and its waybill needs a signature. Wick can reach the shelf, Skim fits the hatch and the orchestrator nominates Jack to load and sign. At the breakdown, choose Patch’s tool to replay either continuation. [Compare the two recoveries](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=fault) · [Initial facts](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=0) · [Model input](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=read)
 
 | Simulation tick | Graph or tool event |
 | --- | --- |
 | 1–3 | The agent reads the projected context, submits six actions, and receives an accepted verdict. The cargo and signature branches meet at departure. |
 | 10, 22, 25 | Custody moves from the shelf to Wick and then to Skim. Skim completes the crossing. These three actions now have durable identities and completed status. |
 | 26 | The fork observation invalidates `1/load`. Following dependencies reaches `1/depart`. The waybill assignment survives because it uses Jack’s independent scanning skill. |
-| 27–29, driver | The new input includes Patch’s hex driver and matching collar. The orchestrator proposes a repair. Revision 2 adds three action nodes and includes four originals, including the pending signature. |
+| 27–29, driver | The new input includes Patch’s hex driver and matching collar. The orchestrator proposes a repair. Revision 2 adds three actions and keeps four, among them Jack’s pending signing job. |
 | 28–31, probe | The orchestrator first proposes a repair with an open actor binding. The validator returns `repair has no eligible body in the graph` at tick 29. The orchestrator submits `hoist` at tick 30. Revision 2 is admitted at tick 31. |
 | 60, driver / 59, probe | The train signal turns green once the stored load and signature conditions hold. |
 
 ![Three stages of the driver run showing explicit action identities and the two affected nodes.](dispatch-trace.svg)
 
-With the hex driver, the revised plan repairs the carriage and then loads Coach B. The probe fits a test socket, so the validator rejects the proposed repair and the LLM routes Skim’s tray through the station lift. Open **Query graph** on the rejected draft to see the tool context, the proposal and the failed check. [Rejected draft](http://127.0.0.1:8041/?reel=post-probe&at=rejected) · [Corrected proposal](http://127.0.0.1:8041/?reel=post-probe&at=retry)
+The station hoist reaches Coach B in both recordings. With the hex driver, Patch can also repair the carriage. The dispatcher takes that route and Jack loads the coach. The probe fits a test socket, so the validator rejects the proposed repair and the LLM routes Skim’s tray through the station lift. Open **Query graph** on the rejected draft to see the tool context, the proposal and the failed check. [Rejected draft](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post-probe&at=rejected) · [Corrected proposal](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post-probe&at=retry)
 
 To check what survives, open either recording and select **Query graph → Write Cypher on the completed run**. The query returns four original actions and their assigned robots. The pickup, handoff and crossing were already complete when the fork failed. The row `1/manifest → Jack` identifies the signing action that was still pending. Both revisions in that file point to the same node. [Driver database](../viewer/public/episodes/post.rl) · [Probe database](../viewer/public/episodes/post-probe.rl)
 
@@ -185,7 +187,7 @@ The orchestrator reads both orders and their eligible robots in one call. In a d
 
 To reproduce all three rows, use **Run options → New run → Custom fleet**. Select the **Local planner**, seed **7**, **Hex driver** and **Clear run**. Set orders, pickers and couriers to the number in the first column. Keep one forklift and one mechanic. All three configurations deliver. A repair introduces extra work, so these counts describe the initial direct-loading plans. [Experiment controls](running.md#run-a-different-fleet)
 
-The headless benchmark extends this pattern to six orders, fourteen robots and a 31-action plan. Judges can read three paired trials of the same model against the same six-bay graph, including each first draft and its validator feedback. [Six-order benchmark traces](../benchmarks/results/six-orders/README.md)
+A six-order departure uses 14 robots and a 31-action plan. The six-order recovery cases add a second forklift for a fleet of 15. When Jack breaks, the graph shows that Fern can still load Bag 74. Inspect the equipment listed for each outstanding bag in the saved model input. [Six-order departure](../benchmarks/results/six-orders/README.md) · [Six-order recovery](../benchmarks/results/midrun-6-shared-driver/README.md#trial-1) · [Per-bag model input](../benchmarks/results/midrun-6-shared-driver/relate-input.json)
 
 Once the two-order run finishes, open **Query graph → Write Cypher on the completed run**. The four rows are `47/load`, `47/manifest`, `52/load` and `52/manifest`. Here `manifest` means signing that bag’s waybill.
 
@@ -209,7 +211,7 @@ The yard’s eligibility query follows `(robot)-[:SERVICES]->(order)` and reads 
 
 ### A fifth chassis in the planner
 
-Dash adds another instance of a familiar body. To introduce a **new body type**, this separate symbolic test adds a robot named Ink at the platform desk, a new Scanner cart chassis and a link from that chassis to the existing Scan skill. The signing query now returns Jack, Patch **and Ink**. The local planner leaves the actor open and Z3 assigns Ink, which is already at the desk. Jack is still the only eligible loader.
+Dash adds another instance of a familiar body. To introduce a **new body type**, this separate symbolic test adds a robot named Ink at the platform desk, a new Scanner cart chassis and a link from that chassis to the existing Scan skill. The signing query now returns Jack, Patch **and Ink**. The local planner leaves the actor open and Z3 assigns Ink, which is already at the desk. Jack is still the only robot eligible to load with the forklift.
 
 From the repository root, run this command.
 
@@ -248,7 +250,7 @@ The one-order recording uses four robots on a 14 × 8 grid. The three-order reco
 - **Ticks 33–34.** The 17-action revision keeps fourteen of the original sixteen action nodes. Fern starts loading Bag 52 at the same step that Patch starts repairing Jack for Bag 47. Their jobs use different robots and neither depends on the other.
 - **Tick 78.** All three loads and all three waybills satisfy the shared departure. The train clears the signal.
 
-The film places the final 17-action plan beside the fleet as its first five jobs start. Gold marks the three pickups and green marks the two signatures. The robot names in those nodes come from the same assignments as the markers on the depot floor. Follow each bag’s load and signature to see why the train has six prerequisites. [Watch the fleet arrive](http://127.0.0.1:8041/review/film.html#t=102.8)
+The film places the final 17-action plan beside the fleet as its first five jobs start. Gold marks the three pickups and green marks the two signatures. The robot names in those nodes come from the same assignments as the markers on the depot floor. Follow each bag’s load and signature to see why the train has six prerequisites. [Watch the fleet arrive on your local station](http://127.0.0.1:8041/review/film.html#t=102.8)
 
 ![The final action graph beside the depot. Each bag has its own branch, and all three loads and signatures lead to one train release. The first five actions show their robots’ names.](fleet-action-graph.webp)
 
@@ -266,4 +268,4 @@ The film follows the recorded actions. Blender samples the viewer’s robot pose
 
 ![Smoke rises from Jack’s slipped collar. On the graph, loading is blocked, departure waits for that load, and the signature is ready to scan.](fork-fault.webp)
 
-In the interactive viewer, the mast tips and its collar changes colour when the fork fails. If moving frames repeatedly miss their time budget, the 3D buffer temporarily sheds supersampling. Pausing restores full detail. Once the fork settles, the viewer holds the 3D view while its labels follow the load, departure and surviving signature. Switching layouts plays a pullback and dissolve. Reduced-motion playback switches directly. [Playback and transitions](../viewer/src/story.ts)
+In the interactive viewer, the mast tips and its collar changes colour when the fork fails. Once the fork settles, the viewer holds the 3D view while its labels follow the load, departure and surviving signature. Switching layouts plays a pullback and dissolve. Reduced-motion playback switches directly. [Playback and transitions](../viewer/src/story.ts)

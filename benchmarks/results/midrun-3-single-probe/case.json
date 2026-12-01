@@ -70,9 +70,9 @@
   },
   "instructions": "Plan the registered-mail train departure. Read the graph. Author the remaining action DAG from its operator contracts. Use each needed operation once. To satisfy a false precondition, select an operation that establishes its exact value and name it in after. Independent branches stay independent. Include only direct causal links. Already true facts need no supplying step. Preserve pending retained nodes. Prefer low combined handling and travel effort; consider repair versus hoist. Delegate body binding using actor=auto. A rejected proposal gets a solver counterexample; use it to correct your plan. If there is no solution, submit an empty steps array.",
   "preparation_ms": {
-    "shared_state": 26.29,
-    "relate_projection": 7.34,
-    "flat_projection": 3.0
+    "shared_state": 9.01,
+    "relate_projection": 1.29,
+    "flat_projection": 1.32
   },
   "evidence": [
     {

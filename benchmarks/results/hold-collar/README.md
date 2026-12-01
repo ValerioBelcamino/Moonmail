@@ -14,63 +14,73 @@ Each row compares independent model calls on the same saved world. Drafts summar
 
 ### Trial 1
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
-| Draft 1 | pick up, hand off, cross hatch, sign, load coach, release train | repair carriage, load coach, sign, release train |
+| Draft 1 | pick up, hand off, cross hatch, repair carriage, load coach, sign, release train | repair carriage, load coach, sign, release train |
 | Validator | Rejected. 47/collect requires 47/cargo=shelf; no causal predecessor establishes it | Rejected. 47/repair names a predecessor outside this proposal. |
-| Draft 2 | repair carriage, sign, load coach, release train | repair carriage, load coach, sign, release train |
-| Validator | Rejected. 47/repair has no eligible body in the graph | Rejected. 47/repair has no eligible body in the graph |
-| Draft 3 | repair carriage, sign, load coach, release train | Hold the train |
+| Draft 2 | Hold the train | repair carriage, load coach, sign, release train |
+| Validator | Confirmed hold | Rejected. 47/repair has no eligible body in the graph |
+| Draft 3 | — | Hold the train |
+| Validator | — | Confirmed hold |
+| Executed assignments for Bag 47 | — | — |
+| Final facts | Signal red · 0/1 aboard · 0/1 signed | Signal red · 0/1 aboard · 0/1 signed |
+| Expected outcome reached | Yes | Yes |
+| Total tokens | 3,070 | 10,667 |
+| Model time / validator time | 6.10 s / 15 ms | 16.25 s / 7 ms |
+| Evidence | [Raw trace](relate-1.json) · [Final Relate file, gzip](relate-1.rl.gz) | [Raw trace](flat-1.json) · [Final Relate file, gzip](flat-1.rl.gz) |
+
+### Trial 2
+
+| Decision | Graph-selected context | Full-state prompt |
+| --- | --- | --- |
+| Draft 1 | pick up, hand off, cross hatch, sign, repair carriage, load coach, release train | repair carriage, load coach, sign, release train |
+| Validator | Rejected. 47/collect requires 47/cargo=shelf; no causal predecessor establishes it | Rejected. 47/repair has no eligible body in the graph |
+| Draft 2 | sign, repair carriage, load coach, release train | use station hoist, sign, release train |
+| Validator | Rejected. 47/repair has no eligible body in the graph | Rejected. 47/hoist has no eligible body in the graph |
+| Draft 3 | sign, repair carriage, load coach, release train | Hold the train |
 | Validator | Rejected. 47/repair has no eligible body in the graph | Confirmed hold |
 | Draft 4 | Hold the train | — |
 | Validator | Confirmed hold | — |
 | Executed assignments for Bag 47 | — | — |
 | Final facts | Signal red · 0/1 aboard · 0/1 signed | Signal red · 0/1 aboard · 0/1 signed |
 | Expected outcome reached | Yes | Yes |
-| Total tokens | 6,903 | 10,667 |
-| Model time / validator time | 16.53 s / 14 ms | 16.25 s / 7 ms |
-| Evidence | [Raw trace](relate-1.json) · [Final Relate file, gzip](relate-1.rl.gz) | [Raw trace](flat-1.json) · [Final Relate file, gzip](flat-1.rl.gz) |
+| Total tokens | 6,967 | 10,651 |
+| Model time / validator time | 40.64 s / 16 ms | 16.13 s / 8 ms |
+| Evidence | [Raw trace](relate-2.json) · [Final Relate file, gzip](relate-2.rl.gz) | [Raw trace](flat-2.json) · [Final Relate file, gzip](flat-2.rl.gz) |
 
-### Trial 2
+### Trial 3
 
-| Decision | Moonmail with Relate | Full-state baseline |
+| Decision | Graph-selected context | Full-state prompt |
 | --- | --- | --- |
 | Draft 1 | sign, repair carriage, load coach, release train | repair carriage, load coach, sign, release train |
-| Validator | Rejected. 47/repair has no eligible body in the graph | Rejected. 47/repair has no eligible body in the graph |
-| Draft 2 | Hold the train | use station hoist, sign, release train |
-| Validator | Confirmed hold | Rejected. 47/hoist has no eligible body in the graph |
+| Validator | Rejected. 47/repair has no eligible body in the graph | Rejected. 47/repair names a predecessor outside this proposal. |
+| Draft 2 | Hold the train | repair carriage, load coach, sign, release train |
+| Validator | Confirmed hold | Rejected. 47/repair has no eligible body in the graph |
 | Draft 3 | — | Hold the train |
 | Validator | — | Confirmed hold |
 | Executed assignments for Bag 47 | — | — |
 | Final facts | Signal red · 0/1 aboard · 0/1 signed | Signal red · 0/1 aboard · 0/1 signed |
 | Expected outcome reached | Yes | Yes |
-| Total tokens | 2,971 | 10,651 |
-| Model time / validator time | 9.24 s / 4 ms | 16.13 s / 8 ms |
-| Evidence | [Raw trace](relate-2.json) · [Final Relate file, gzip](relate-2.rl.gz) | [Raw trace](flat-2.json) · [Final Relate file, gzip](flat-2.rl.gz) |
-
-### Trial 3
-
-| Decision | Moonmail with Relate | Full-state baseline |
-| --- | --- | --- |
-| Draft 1 | pick up, hand off, cross hatch, sign, load coach, release train | repair carriage, load coach, sign, release train |
-| Validator | Rejected. 47/collect requires 47/cargo=shelf; no causal predecessor establishes it | Rejected. 47/repair names a predecessor outside this proposal. |
-| Draft 2 | repair carriage, load coach, sign, release train | repair carriage, load coach, sign, release train |
-| Validator | Rejected. 47/repair has no eligible body in the graph | Rejected. 47/repair has no eligible body in the graph |
-| Draft 3 | Hold the train | Hold the train |
-| Validator | Confirmed hold | Confirmed hold |
-| Executed assignments for Bag 47 | — | — |
-| Final facts | Signal red · 0/1 aboard · 0/1 signed | Signal red · 0/1 aboard · 0/1 signed |
-| Expected outcome reached | Yes | Yes |
-| Total tokens | 4,966 | 10,769 |
-| Model time / validator time | 14.17 s / 9 ms | 16.45 s / 3 ms |
+| Total tokens | 3,763 | 10,769 |
+| Model time / validator time | 15.06 s / 3 ms | 16.45 s / 3 ms |
 | Evidence | [Raw trace](relate-3.json) · [Final Relate file, gzip](relate-3.rl.gz) | [Raw trace](flat-3.json) · [Final Relate file, gzip](flat-3.rl.gz) |
 
 ## What the planners could see
 
-[Full-state input](flat-input.json) · [Relate input](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
+[Full-state prompt](flat-input.json) · [Graph-selected context](relate-input.json) · [Shared instructions and graph evidence](case.json) · [Decision-time Relate database](decision.rl)
 
 <details>
-<summary>Instrument and carriage interfaces (1 rows)</summary>
+<summary>Loading routes supplied to the graph-informed planner</summary>
+
+| Bag | Loading action | Equipment at the checkpoint |
+| --- | --- | --- |
+| 47 | load coach | Jack’s forks are offline. No robot can repair them. Patch’s inspection probe fits a test socket. The carriage has a hex collar. |
+| 47 | use station hoist | The station hoist does not reach Coach A. |
+
+</details>
+
+<details>
+<summary>Instrument and carriage interfaces (1 row)</summary>
 
 ```cypher
 MATCH (r:Robot)-[:MOUNTS]->(i:Instrument)-[:FITS]->(port:Interface),

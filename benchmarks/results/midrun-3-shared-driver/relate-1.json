@@ -22,17 +22,68 @@
       "content": "Deliver Bag 47, Bag 52, Bag 68 to the addressed coaches and sign every waybill before releasing one train."
     },
     {
-      "id": "fc_0381abc5af276591016b085617db4c8193bdcb9b67f053118b",
+      "id": "fc_0ec5953cb2fe1caa016b0ed7ba19308190b7387872cd072116",
       "type": "function_call",
       "status": "completed",
       "arguments": "{}",
-      "call_id": "call_Z0G9yQ2WPBTw0KzweSAdjFs8",
+      "call_id": "call_SlzuYPvNDJMdLyOGaZQdUZQa",
       "name": "read_dispatch_graph"
     },
     {
       "type": "function_call_output",
-      "call_id": "call_Z0G9yQ2WPBTw0KzweSAdjFs8",
-      "output": "{\"goal\": \"Deliver Bag 47, Bag 52, Bag 68 to the addressed coaches and sign every waybill before releasing one train.\", \"terminal\": \"depart\", \"world\": {\"signal\": \"red\", \"47/cargo\": \"platform\", \"47/manifest\": \"unsigned\", \"forks\": \"offline\", \"47/hatch\": \"open\", \"47/address\": \"matched\", \"47/clearance\": \"fits\", \"47/lift\": \"connected\", \"52/cargo\": \"staged\", \"52/manifest\": \"signed\", \"52/hatch\": \"open\", \"52/address\": \"matched\", \"52/clearance\": \"fits\", \"52/lift\": \"disconnected\", \"68/cargo\": \"aboard\", \"68/manifest\": \"unsigned\", \"Fern/forks\": \"online\", \"68/hatch\": \"open\", \"68/address\": \"matched\", \"68/clearance\": \"fits\", \"68/lift\": \"disconnected\", \"interface\": \"fits\"}, \"current_holder\": \"Skim\", \"destination\": \"Junction Mail\", \"retained\": {\"47/manifest\": {\"actor\": \"Patch\", \"after\": []}, \"52/cross\": {\"actor\": \"Dash\", \"after\": []}, \"68/manifest\": {\"actor\": \"Fern\", \"after\": []}}, \"instrument_interfaces\": [{\"robot\": \"Patch\", \"instrument\": \"Hex driver\", \"fits\": \"Hex collar\", \"needs\": \"Hex collar\", \"tool\": \"Fern forks\", \"patient\": \"Fern\"}, {\"robot\": \"Patch\", \"instrument\": \"Hex driver\", \"fits\": \"Hex collar\", \"needs\": \"Hex collar\", \"tool\": \"Jack forks\", \"patient\": \"Jack\"}], \"operators\": {\"47/collect\": {\"requires\": {\"47/cargo\": \"shelf\"}, \"establishes\": {\"47/cargo\": \"picked\"}, \"effort\": 2, \"eligible_and_approach\": {\"Wick\": 2}}, \"47/stage\": {\"requires\": {\"47/cargo\": \"picked\"}, \"establishes\": {\"47/cargo\": \"staged\"}, \"effort\": 2, \"eligible_and_approach\": {\"Wick\": 7}}, \"47/cross\": {\"requires\": {\"47/cargo\": \"staged\", \"47/hatch\": \"open\", \"47/clearance\": \"fits\"}, \"establishes\": {\"47/cargo\": \"platform\"}, \"effort\": 2, \"eligible_and_approach\": {\"Skim\": 6}}, \"47/manifest\": {\"requires\": {\"47/manifest\": \"unsigned\", \"47/address\": \"matched\"}, \"establishes\": {\"47/manifest\": \"signed\"}, \"effort\": 2, \"eligible_and_approach\": {\"Patch\": 2, \"Fern\": 6, \"Jack\": 3, \"Skim\": 5}}, \"47/repair\": {\"requires\": {\"forks\": \"offline\", \"interface\": \"fits\"}, \"establishes\": {\"forks\": \"online\"}, \"effort\": 4, \"eligible_and_approach\": {\"Patch\": 4}}, \"47/load\": {\"requires\": {\"47/cargo\": \"platform\", \"forks\": \"online\", \"47/address\": \"matched\"}, \"establishes\": {\"47/cargo\": \"aboard\"}, \"effort\": 4, \"eligible_and_approach\": {\"Jack\": 1}}, \"47/hoist\": {\"requires\": {\"47/cargo\": \"platform\", \"47/lift\": \"connected\", \"47/address\": \"matched\"}, \"establishes\": {\"47/cargo\": \"aboard\"}, \"effort\": 16, \"eligible_and_approach\": {\"Skim\": 8}}, \"52/collect\": {\"requires\": {\"52/cargo\": \"shelf\"}, \"establishes\": {\"52/cargo\": \"picked\"}, \"effort\": 2, \"eligible_and_approach\": {\"Pip\": 1}}, \"52/stage\": {\"requires\": {\"52/cargo\": \"picked\"}, \"establishes\": {\"52/cargo\": \"staged\"}, \"effort\": 2, \"eligible_and_approach\": {\"Pip\": 7}}, \"52/cross\": {\"requires\": {\"52/cargo\": \"staged\", \"52/hatch\": \"open\", \"52/clearance\": \"fits\"}, \"establishes\": {\"52/cargo\": \"platform\"}, \"effort\": 2, \"eligible_and_approach\": {\"Dash\": 3}}, \"52/manifest\": {\"requires\": {\"52/manifest\": \"unsigned\", \"52/address\": \"matched\"}, \"establishes\": {\"52/manifest\": \"signed\"}, \"effort\": 2, \"eligible_and_approach\": {\"Patch\": 4, \"Fern\": 2, \"Jack\": 7}}, \"52/load\": {\"requires\": {\"52/cargo\": \"platform\", \"forks\": \"online\", \"52/address\": \"matched\"}, \"establishes\": {\"52/cargo\": \"aboard\"}, \"effort\": 4, \"eligible_and_approach\": {\"Jack\": 5}}, \"52/hoist\": {\"requires\": {\"52/cargo\": \"platform\", \"52/lift\": \"connected\", \"52/address\": \"matched\"}, \"establishes\": {\"52/cargo\": \"aboard\"}, \"effort\": 16, \"eligible_and_approach\": {}}, \"68/collect\": {\"requires\": {\"68/cargo\": \"shelf\"}, \"establishes\": {\"68/cargo\": \"picked\"}, \"effort\": 2, \"eligible_and_approach\": {\"Rue\": 2}}, \"68/stage\": {\"requires\": {\"68/cargo\": \"picked\"}, \"establishes\": {\"68/cargo\": \"staged\"}, \"effort\": 2, \"eligible_and_approach\": {\"Rue\": 7}}, \"68/cross\": {\"requires\": {\"68/cargo\": \"staged\", \"68/hatch\": \"open\", \"68/clearance\": \"fits\"}, \"establishes\": {\"68/cargo\": \"platform\"}, \"effort\": 2, \"eligible_and_approach\": {\"Moss\": 6}}, \"68/manifest\": {\"requires\": {\"68/manifest\": \"unsigned\", \"68/address\": \"matched\"}, \"establishes\": {\"68/manifest\": \"signed\"}, \"effort\": 2, \"eligible_and_approach\": {\"Patch\": 8, \"Fern\": 6, \"Jack\": 11, \"Moss\": 5}}, \"68/load\": {\"requires\": {\"68/cargo\": \"platform\", \"Fern/forks\": \"online\", \"68/address\": \"matched\"}, \"establishes\": {\"68/cargo\": \"aboard\"}, \"effort\": 4, \"eligible_and_approach\": {\"Fern\": 4}}, \"68/hoist\": {\"requires\": {\"68/cargo\": \"platform\", \"68/lift\": \"connected\", \"68/address\": \"matched\"}, \"establishes\": {\"68/cargo\": \"aboard\"}, \"effort\": 16, \"eligible_and_approach\": {}}, \"depart\": {\"requires\": {\"signal\": \"red\", \"47/cargo\": \"aboard\", \"47/manifest\": \"signed\", \"47/address\": \"matched\", \"52/cargo\": \"aboard\", \"52/manifest\": \"signed\", \"52/address\": \"matched\", \"68/cargo\": \"aboard\", \"68/manifest\": \"signed\", \"68/address\": \"matched\"}, \"establishes\": {\"signal\": \"green\"}, \"effort\": 1, \"eligible_and_approach\": {\"Signal box\": 0}}}, \"orders\": {\"47\": {\"holder\": \"Skim\", \"coach\": \"Coach A\", \"address\": \"Northport\", \"waybill\": \"unsigned\"}, \"52\": {\"holder\": \"Dash\", \"coach\": \"Coach B\", \"address\": \"Eastbank\", \"waybill\": \"signed\"}, \"68\": {\"holder\": \"Coach C\", \"coach\": \"Coach C\", \"address\": \"Westmere\", \"waybill\": \"unsigned\"}}}"
+      "call_id": "call_SlzuYPvNDJMdLyOGaZQdUZQa",
+      "output": "{\"goal\": \"Deliver Bag 47, Bag 52, Bag 68 to the addressed coaches and sign every waybill before releasing one train.\", \"terminal\": \"depart\", \"world\": {\"signal\": \"red\", \"47/cargo\": \"platform\", \"47/manifest\": \"unsigned\", \"forks\": \"offline\", \"47/hatch\": \"open\", \"47/address\": \"matched\", \"47/clearance\": \"fits\", \"47/lift\": \"connected\", \"52/cargo\": \"staged\", \"52/manifest\": \"signed\", \"52/hatch\": \"open\", \"52/address\": \"matched\", \"52/clearance\": \"fits\", \"52/lift\": \"disconnected\", \"68/cargo\": \"aboard\", \"68/manifest\": \"unsigned\", \"Fern/forks\": \"online\", \"68/hatch\": \"open\", \"68/address\": \"matched\", \"68/clearance\": \"fits\", \"68/lift\": \"disconnected\", \"interface\": \"fits\"}, \"current_holder\": \"Skim\", \"destination\": \"Junction Mail\", \"retained\": {\"47/manifest\": {\"actor\": \"Patch\", \"after\": []}, \"52/cross\": {\"actor\": \"Dash\", \"after\": []}, \"68/manifest\": {\"actor\": \"Fern\", \"after\": []}}, \"instrument_interfaces\": [{\"robot\": \"Patch\", \"instrument\": \"Hex driver\", \"fits\": \"Hex collar\", \"needs\": \"Hex collar\", \"tool\": \"Fern forks\", \"patient\": \"Fern\"}, {\"robot\": \"Patch\", \"instrument\": \"Hex driver\", \"fits\": \"Hex collar\", \"needs\": \"Hex collar\", \"tool\": \"Jack forks\", \"patient\": \"Jack\"}], \"operators\": {\"47/collect\": {\"requires\": {\"47/cargo\": \"shelf\"}, \"establishes\": {\"47/cargo\": \"picked\"}, \"effort\": 2, \"eligible_and_approach\": {\"Wick\": 2}}, \"47/stage\": {\"requires\": {\"47/cargo\": \"picked\"}, \"establishes\": {\"47/cargo\": \"staged\"}, \"effort\": 2, \"eligible_and_approach\": {\"Wick\": 7}}, \"47/cross\": {\"requires\": {\"47/cargo\": \"staged\", \"47/hatch\": \"open\", \"47/clearance\": \"fits\"}, \"establishes\": {\"47/cargo\": \"platform\"}, \"effort\": 2, \"eligible_and_approach\": {\"Skim\": 6}}, \"47/manifest\": {\"requires\": {\"47/manifest\": \"unsigned\", \"47/address\": \"matched\"}, \"establishes\": {\"47/manifest\": \"signed\"}, \"effort\": 2, \"eligible_and_approach\": {\"Patch\": 2, \"Fern\": 6, \"Jack\": 3, \"Skim\": 5}}, \"47/repair\": {\"requires\": {\"forks\": \"offline\", \"interface\": \"fits\"}, \"establishes\": {\"forks\": \"online\"}, \"effort\": 4, \"eligible_and_approach\": {\"Patch\": 4}}, \"47/load\": {\"requires\": {\"47/cargo\": \"platform\", \"forks\": \"online\", \"47/address\": \"matched\"}, \"establishes\": {\"47/cargo\": \"aboard\"}, \"effort\": 4, \"eligible_and_approach\": {\"Jack\": 1}}, \"47/hoist\": {\"requires\": {\"47/cargo\": \"platform\", \"47/lift\": \"connected\", \"47/address\": \"matched\"}, \"establishes\": {\"47/cargo\": \"aboard\"}, \"effort\": 16, \"eligible_and_approach\": {\"Skim\": 8}}, \"52/collect\": {\"requires\": {\"52/cargo\": \"shelf\"}, \"establishes\": {\"52/cargo\": \"picked\"}, \"effort\": 2, \"eligible_and_approach\": {\"Pip\": 1}}, \"52/stage\": {\"requires\": {\"52/cargo\": \"picked\"}, \"establishes\": {\"52/cargo\": \"staged\"}, \"effort\": 2, \"eligible_and_approach\": {\"Pip\": 7}}, \"52/cross\": {\"requires\": {\"52/cargo\": \"staged\", \"52/hatch\": \"open\", \"52/clearance\": \"fits\"}, \"establishes\": {\"52/cargo\": \"platform\"}, \"effort\": 2, \"eligible_and_approach\": {\"Dash\": 3}}, \"52/manifest\": {\"requires\": {\"52/manifest\": \"unsigned\", \"52/address\": \"matched\"}, \"establishes\": {\"52/manifest\": \"signed\"}, \"effort\": 2, \"eligible_and_approach\": {\"Patch\": 4, \"Fern\": 2, \"Jack\": 7}}, \"52/load\": {\"requires\": {\"52/cargo\": \"platform\", \"forks\": \"online\", \"52/address\": \"matched\"}, \"establishes\": {\"52/cargo\": \"aboard\"}, \"effort\": 4, \"eligible_and_approach\": {\"Jack\": 5}}, \"52/hoist\": {\"requires\": {\"52/cargo\": \"platform\", \"52/lift\": \"connected\", \"52/address\": \"matched\"}, \"establishes\": {\"52/cargo\": \"aboard\"}, \"effort\": 16, \"eligible_and_approach\": {}}, \"68/collect\": {\"requires\": {\"68/cargo\": \"shelf\"}, \"establishes\": {\"68/cargo\": \"picked\"}, \"effort\": 2, \"eligible_and_approach\": {\"Rue\": 2}}, \"68/stage\": {\"requires\": {\"68/cargo\": \"picked\"}, \"establishes\": {\"68/cargo\": \"staged\"}, \"effort\": 2, \"eligible_and_approach\": {\"Rue\": 7}}, \"68/cross\": {\"requires\": {\"68/cargo\": \"staged\", \"68/hatch\": \"open\", \"68/clearance\": \"fits\"}, \"establishes\": {\"68/cargo\": \"platform\"}, \"effort\": 2, \"eligible_and_approach\": {\"Moss\": 6}}, \"68/manifest\": {\"requires\": {\"68/manifest\": \"unsigned\", \"68/address\": \"matched\"}, \"establishes\": {\"68/manifest\": \"signed\"}, \"effort\": 2, \"eligible_and_approach\": {\"Patch\": 8, \"Fern\": 6, \"Jack\": 11, \"Moss\": 5}}, \"68/load\": {\"requires\": {\"68/cargo\": \"platform\", \"Fern/forks\": \"online\", \"68/address\": \"matched\"}, \"establishes\": {\"68/cargo\": \"aboard\"}, \"effort\": 4, \"eligible_and_approach\": {\"Fern\": 4}}, \"68/hoist\": {\"requires\": {\"68/cargo\": \"platform\", \"68/lift\": \"connected\", \"68/address\": \"matched\"}, \"establishes\": {\"68/cargo\": \"aboard\"}, \"effort\": 16, \"eligible_and_approach\": {}}, \"depart\": {\"requires\": {\"signal\": \"red\", \"47/cargo\": \"aboard\", \"47/manifest\": \"signed\", \"47/address\": \"matched\", \"52/cargo\": \"aboard\", \"52/manifest\": \"signed\", \"52/address\": \"matched\", \"68/cargo\": \"aboard\", \"68/manifest\": \"signed\", \"68/address\": \"matched\"}, \"establishes\": {\"signal\": \"green\"}, \"effort\": 1, \"eligible_and_approach\": {\"Signal box\": 0}}}, \"orders\": {\"47\": {\"holder\": \"Skim\", \"coach\": \"Coach A\", \"address\": \"Northport\", \"waybill\": \"unsigned\"}, \"52\": {\"holder\": \"Dash\", \"coach\": \"Coach B\", \"address\": \"Eastbank\", \"waybill\": \"signed\"}, \"68\": {\"holder\": \"Coach C\", \"coach\": \"Coach C\", \"address\": \"Westmere\", \"waybill\": \"unsigned\"}}, \"loading_equipment_by_required_cargo\": {\"47/cargo\": {\"47/load\": \"Candidate equipment operators: Jack. forks is offline. This route requires online. 47/repair establishes forks=online. Eligible robots: Patch. Patch carries Hex driver for Hex collar. The carriage needs Hex collar.\", \"47/hoist\": \"Candidate equipment operators: Skim. 47/lift is connected. This route requires connected.\"}, \"52/cargo\": {\"52/load\": \"Candidate equipment operators: Jack. forks is offline. This route requires online. 47/repair establishes forks=online. Eligible robots: Patch. Patch carries Hex driver for Hex collar. The carriage needs Hex collar.\", \"52/hoist\": \"Candidate equipment operators: none. 52/lift is disconnected. This route requires connected. No registered action establishes 52/lift=connected.\"}}}"
+    },
+    {
+      "type": "reasoning",
+      "id": "rs_0ec5953cb2fe1caa016b0ed7bb67e48190a5b5c340e0b6dfa8"
+    },
+    {
+      "id": "fc_0ec5953cb2fe1caa016b0ed7bfebc08190bfb2d2a590a1c572",
+      "type": "function_call",
+      "status": "completed",
+      "arguments": "{\"steps\":[{\"op\":\"47/repair\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"52/cross\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"52/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"68/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/load\",\"after\":[\"47/repair\"],\"actor\":\"auto\"},{\"op\":\"52/load\",\"after\":[\"47/repair\",\"52/cross\"],\"actor\":\"auto\"},{\"op\":\"68/load\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\",\"52/manifest\",\"52/load\",\"68/manifest\",\"68/load\"],\"actor\":\"auto\"}]}",
+      "call_id": "call_fch81nNtV2LIKlSrnl3n8ET0",
+      "name": "propose_dag"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "call_fch81nNtV2LIKlSrnl3n8ET0",
+      "output": "{\"accepted\": false, \"counterexample\": \"52/manifest requires 52/manifest=unsigned; no causal predecessor establishes it\"}"
+    },
+    {
+      "type": "reasoning",
+      "id": "rs_0ec5953cb2fe1caa016b0ed7c339148190a540b85aee94567c"
+    },
+    {
+      "id": "fc_0ec5953cb2fe1caa016b0ed7c435d881908f1b3869a64cb4a6",
+      "type": "function_call",
+      "status": "completed",
+      "arguments": "{\"steps\":[{\"op\":\"47/repair\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"52/cross\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"68/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/load\",\"after\":[\"47/repair\"],\"actor\":\"auto\"},{\"op\":\"52/load\",\"after\":[\"47/repair\",\"52/cross\"],\"actor\":\"auto\"},{\"op\":\"68/load\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\",\"52/load\",\"68/manifest\",\"68/load\"],\"actor\":\"auto\"}]}",
+      "call_id": "call_paDB6YkP9fhyRiDdOpxkyK55",
+      "name": "propose_dag"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "call_paDB6YkP9fhyRiDdOpxkyK55",
+      "output": "{\"accepted\": false, \"counterexample\": \"68/load requires 68/cargo=platform; no causal predecessor establishes it\"}"
+    },
+    {
+      "type": "reasoning",
+      "id": "rs_0ec5953cb2fe1caa016b0ed7c7184481909b044b2cea779b3a"
+    },
+    {
+      "id": "fc_0ec5953cb2fe1caa016b0ed7c9406c819086cd40b357e1fa77",
+      "type": "function_call",
+      "status": "completed",
+      "arguments": "{\"steps\":[]}",
+      "call_id": "call_n7aIIJOb3R8kUm1ozh3wjHS3",
+      "name": "propose_dag"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "call_n7aIIJOb3R8kUm1ozh3wjHS3",
+      "output": "{\"accepted\": false, \"counterexample\": \"A feasible plan exists.\"}"
     }
   ],
   "schemas": {
@@ -151,7 +202,7 @@
     {
       "tool": "read_dispatch_graph",
       "history_length": 2,
-      "ms": 1679,
+      "ms": 1573,
       "model": "gpt-6-luna",
       "usage": {
         "input_tokens": 274,
@@ -171,63 +222,299 @@
     {
       "tool": "propose_dag",
       "history_length": 4,
-      "ms": 4922,
+      "ms": 7121,
       "model": "gpt-6-luna",
       "usage": {
-        "input_tokens": 2345,
+        "input_tokens": 2525,
         "input_tokens_details": {
-          "cache_write_tokens": 2219,
+          "cache_write_tokens": 2399,
           "cached_tokens": 0
         },
-        "output_tokens": 417,
+        "output_tokens": 375,
         "output_tokens_details": {
-          "reasoning_tokens": 281
+          "reasoning_tokens": 208
         },
-        "total_tokens": 2762
+        "total_tokens": 2900
       },
       "response_status": "completed",
-      "arguments": "{\"steps\":[{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"52/cross\",\"after\":[],\"actor\":\"Dash\"},{\"op\":\"68/manifest\",\"after\":[],\"actor\":\"Fern\"},{\"op\":\"47/repair\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"47/load\",\"after\":[\"47/repair\"],\"actor\":\"Jack\"},{\"op\":\"52/load\",\"after\":[\"52/cross\",\"47/repair\"],\"actor\":\"Jack\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\",\"52/load\",\"68/manifest\"],\"actor\":\"Signal box\"}]}"
+      "arguments": "{\"steps\":[{\"op\":\"47/repair\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"52/cross\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"52/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"68/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/load\",\"after\":[\"47/repair\"],\"actor\":\"auto\"},{\"op\":\"52/load\",\"after\":[\"47/repair\",\"52/cross\"],\"actor\":\"auto\"},{\"op\":\"68/load\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\",\"52/manifest\",\"52/load\",\"68/manifest\",\"68/load\"],\"actor\":\"auto\"}]}"
+    },
+    {
+      "tool": "propose_dag",
+      "history_length": 7,
+      "ms": 3797,
+      "model": "gpt-6-luna",
+      "usage": {
+        "input_tokens": 2940,
+        "input_tokens_details": {
+          "cache_write_tokens": 415,
+          "cached_tokens": 2399
+        },
+        "output_tokens": 188,
+        "output_tokens_details": {
+          "reasoning_tokens": 38
+        },
+        "total_tokens": 3128
+      },
+      "response_status": "completed",
+      "arguments": "{\"steps\":[{\"op\":\"47/repair\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"52/cross\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"68/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/load\",\"after\":[\"47/repair\"],\"actor\":\"auto\"},{\"op\":\"52/load\",\"after\":[\"47/repair\",\"52/cross\"],\"actor\":\"auto\"},{\"op\":\"68/load\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\",\"52/load\",\"68/manifest\",\"68/load\"],\"actor\":\"auto\"}]}"
+    },
+    {
+      "tool": "propose_dag",
+      "history_length": 10,
+      "ms": 3262,
+      "model": "gpt-6-luna",
+      "usage": {
+        "input_tokens": 3167,
+        "input_tokens_details": {
+          "cache_write_tokens": 227,
+          "cached_tokens": 2814
+        },
+        "output_tokens": 139,
+        "output_tokens_details": {
+          "reasoning_tokens": 118
+        },
+        "total_tokens": 3306
+      },
+      "response_status": "completed",
+      "arguments": "{\"steps\":[]}"
+    },
+    {
+      "tool": "propose_dag",
+      "history_length": 13,
+      "ms": 3769,
+      "model": "gpt-6-luna",
+      "usage": {
+        "input_tokens": 3335,
+        "input_tokens_details": {
+          "cache_write_tokens": 168,
+          "cached_tokens": 3041
+        },
+        "output_tokens": 182,
+        "output_tokens_details": {
+          "reasoning_tokens": 47
+        },
+        "total_tokens": 3517
+      },
+      "response_status": "completed",
+      "arguments": "{\"steps\":[{\"op\":\"47/repair\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"52/cross\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"68/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/load\",\"after\":[\"47/repair\"],\"actor\":\"auto\"},{\"op\":\"52/load\",\"after\":[\"47/repair\",\"52/cross\"],\"actor\":\"auto\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\",\"52/load\",\"68/manifest\"],\"actor\":\"auto\"}]}"
     }
   ],
   "attempts": [
     {
-      "arguments": "{\"steps\":[{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"52/cross\",\"after\":[],\"actor\":\"Dash\"},{\"op\":\"68/manifest\",\"after\":[],\"actor\":\"Fern\"},{\"op\":\"47/repair\",\"after\":[],\"actor\":\"Patch\"},{\"op\":\"47/load\",\"after\":[\"47/repair\"],\"actor\":\"Jack\"},{\"op\":\"52/load\",\"after\":[\"52/cross\",\"47/repair\"],\"actor\":\"Jack\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\",\"52/load\",\"68/manifest\"],\"actor\":\"Signal box\"}]}",
+      "arguments": "{\"steps\":[{\"op\":\"47/repair\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"52/cross\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"52/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"68/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/load\",\"after\":[\"47/repair\"],\"actor\":\"auto\"},{\"op\":\"52/load\",\"after\":[\"47/repair\",\"52/cross\"],\"actor\":\"auto\"},{\"op\":\"68/load\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\",\"52/manifest\",\"52/load\",\"68/manifest\",\"68/load\"],\"actor\":\"auto\"}]}",
       "proposal": {
         "steps": [
           {
+            "op": "47/repair",
+            "after": [],
+            "actor": "auto"
+          },
+          {
             "op": "47/manifest",
             "after": [],
-            "actor": "Patch"
+            "actor": "auto"
           },
           {
             "op": "52/cross",
             "after": [],
-            "actor": "Dash"
+            "actor": "auto"
+          },
+          {
+            "op": "52/manifest",
+            "after": [],
+            "actor": "auto"
           },
           {
             "op": "68/manifest",
             "after": [],
-            "actor": "Fern"
-          },
-          {
-            "op": "47/repair",
-            "after": [],
-            "actor": "Patch"
+            "actor": "auto"
           },
           {
             "op": "47/load",
             "after": [
               "47/repair"
             ],
-            "actor": "Jack"
+            "actor": "auto"
           },
           {
             "op": "52/load",
             "after": [
-              "52/cross",
+              "47/repair",
+              "52/cross"
+            ],
+            "actor": "auto"
+          },
+          {
+            "op": "68/load",
+            "after": [],
+            "actor": "auto"
+          },
+          {
+            "op": "depart",
+            "after": [
+              "47/manifest",
+              "47/load",
+              "52/manifest",
+              "52/load",
+              "68/manifest",
+              "68/load"
+            ],
+            "actor": "auto"
+          }
+        ]
+      },
+      "model": "gpt-6-luna",
+      "usage": {
+        "input_tokens": 2525,
+        "input_tokens_details": {
+          "cache_write_tokens": 2399,
+          "cached_tokens": 0
+        },
+        "output_tokens": 375,
+        "output_tokens_details": {
+          "reasoning_tokens": 208
+        },
+        "total_tokens": 2900
+      },
+      "verdict": "rejected",
+      "feedback": "52/manifest requires 52/manifest=unsigned; no causal predecessor establishes it",
+      "validation_ms": 6.33
+    },
+    {
+      "arguments": "{\"steps\":[{\"op\":\"47/repair\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"52/cross\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"68/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/load\",\"after\":[\"47/repair\"],\"actor\":\"auto\"},{\"op\":\"52/load\",\"after\":[\"47/repair\",\"52/cross\"],\"actor\":\"auto\"},{\"op\":\"68/load\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\",\"52/load\",\"68/manifest\",\"68/load\"],\"actor\":\"auto\"}]}",
+      "proposal": {
+        "steps": [
+          {
+            "op": "47/repair",
+            "after": [],
+            "actor": "auto"
+          },
+          {
+            "op": "47/manifest",
+            "after": [],
+            "actor": "auto"
+          },
+          {
+            "op": "52/cross",
+            "after": [],
+            "actor": "auto"
+          },
+          {
+            "op": "68/manifest",
+            "after": [],
+            "actor": "auto"
+          },
+          {
+            "op": "47/load",
+            "after": [
               "47/repair"
             ],
-            "actor": "Jack"
+            "actor": "auto"
+          },
+          {
+            "op": "52/load",
+            "after": [
+              "47/repair",
+              "52/cross"
+            ],
+            "actor": "auto"
+          },
+          {
+            "op": "68/load",
+            "after": [],
+            "actor": "auto"
+          },
+          {
+            "op": "depart",
+            "after": [
+              "47/manifest",
+              "47/load",
+              "52/load",
+              "68/manifest",
+              "68/load"
+            ],
+            "actor": "auto"
+          }
+        ]
+      },
+      "model": "gpt-6-luna",
+      "usage": {
+        "input_tokens": 2940,
+        "input_tokens_details": {
+          "cache_write_tokens": 415,
+          "cached_tokens": 2399
+        },
+        "output_tokens": 188,
+        "output_tokens_details": {
+          "reasoning_tokens": 38
+        },
+        "total_tokens": 3128
+      },
+      "verdict": "rejected",
+      "feedback": "68/load requires 68/cargo=platform; no causal predecessor establishes it",
+      "validation_ms": 4.06
+    },
+    {
+      "arguments": "{\"steps\":[]}",
+      "proposal": {
+        "steps": []
+      },
+      "model": "gpt-6-luna",
+      "usage": {
+        "input_tokens": 3167,
+        "input_tokens_details": {
+          "cache_write_tokens": 227,
+          "cached_tokens": 2814
+        },
+        "output_tokens": 139,
+        "output_tokens_details": {
+          "reasoning_tokens": 118
+        },
+        "total_tokens": 3306
+      },
+      "verdict": "rejected",
+      "feedback": "A feasible plan exists.",
+      "validation_ms": 10.12
+    },
+    {
+      "arguments": "{\"steps\":[{\"op\":\"47/repair\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"52/cross\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"68/manifest\",\"after\":[],\"actor\":\"auto\"},{\"op\":\"47/load\",\"after\":[\"47/repair\"],\"actor\":\"auto\"},{\"op\":\"52/load\",\"after\":[\"47/repair\",\"52/cross\"],\"actor\":\"auto\"},{\"op\":\"depart\",\"after\":[\"47/manifest\",\"47/load\",\"52/load\",\"68/manifest\"],\"actor\":\"auto\"}]}",
+      "proposal": {
+        "steps": [
+          {
+            "op": "47/repair",
+            "after": [],
+            "actor": "auto"
+          },
+          {
+            "op": "47/manifest",
+            "after": [],
+            "actor": "auto"
+          },
+          {
+            "op": "52/cross",
+            "after": [],
+            "actor": "auto"
+          },
+          {
+            "op": "68/manifest",
+            "after": [],
+            "actor": "auto"
+          },
+          {
+            "op": "47/load",
+            "after": [
+              "47/repair"
+            ],
+            "actor": "auto"
+          },
+          {
+            "op": "52/load",
+            "after": [
+              "47/repair",
+              "52/cross"
+            ],
+            "actor": "auto"
           },
           {
             "op": "depart",
@@ -237,31 +524,31 @@
               "52/load",
               "68/manifest"
             ],
-            "actor": "Signal box"
+            "actor": "auto"
           }
         ]
       },
       "model": "gpt-6-luna",
       "usage": {
-        "input_tokens": 2345,
+        "input_tokens": 3335,
         "input_tokens_details": {
-          "cache_write_tokens": 2219,
-          "cached_tokens": 0
+          "cache_write_tokens": 168,
+          "cached_tokens": 3041
         },
-        "output_tokens": 417,
+        "output_tokens": 182,
         "output_tokens_details": {
-          "reasoning_tokens": 281
+          "reasoning_tokens": 47
         },
-        "total_tokens": 2762
+        "total_tokens": 3517
       },
       "verdict": "accepted",
       "feedback": "",
-      "validation_ms": 6.74,
+      "validation_ms": 10.73,
       "bindings": {
+        "47/repair": "Patch",
         "47/manifest": "Patch",
         "52/cross": "Dash",
         "68/manifest": "Fern",
-        "47/repair": "Patch",
         "47/load": "Jack",
         "52/load": "Jack",
         "depart": "Signal box"
@@ -270,6 +557,13 @@
     }
   ],
   "execution": [
+    {
+      "op": "47/repair",
+      "actor": "Patch",
+      "effects": {
+        "forks": "online"
+      }
+    },
     {
       "op": "47/manifest",
       "actor": "Patch",
@@ -289,13 +583,6 @@
       "actor": "Fern",
       "effects": {
         "68/manifest": "signed"
-      }
-    },
-    {
-      "op": "47/repair",
-      "actor": "Patch",
-      "effects": {
-        "forks": "online"
       }
     },
     {
@@ -348,9 +635,9 @@
     ]
   },
   "correct": true,
-  "first_correct": true,
-  "tokens": 3051,
-  "model_ms": 6601,
-  "validation_ms": 6.74,
+  "first_correct": false,
+  "tokens": 13140,
+  "model_ms": 19522,
+  "validation_ms": 31.24,
   "decision_sha256": "1ddfe3f06246fd6ee52523214fa4865630906089ecadebad21bea50c6c9fe076"
 }

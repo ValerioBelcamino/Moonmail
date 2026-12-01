@@ -146,5 +146,11 @@
       "address": "Northport",
       "waybill": "unsigned"
     }
+  },
+  "loading_equipment_by_required_cargo": {
+    "47/cargo": {
+      "47/load": "Candidate equipment operators: Jack. forks is offline. This route requires online. 47/repair establishes forks=online. Eligible robots: Patch. Patch carries Hex driver for Hex collar. The carriage needs Hex collar.",
+      "47/hoist": "Candidate equipment operators: none. 47/lift is disconnected. This route requires connected. No registered action establishes 47/lift=connected."
+    }
   }
 }

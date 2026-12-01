@@ -6,10 +6,10 @@ The benchmark asks whether an LLM makes better dispatch decisions when Relate co
 
 | Planner input | What the LLM receives |
 | --- | --- |
-| Moonmail with Relate | Current facts, robot candidates and approach costs for each action. After a fault, the graph read also identifies the pending assignments and dependencies to preserve. |
-| Full-state baseline | Current facts, physical entities and relationships, chassis and equipment, service areas, coordinates, eligibility rules, and the plan before the observation. The model can derive candidates and surviving assignments from these records. |
+| Graph-selected context | Current facts, eligible robots and approach costs for each action, plus assignments and dependencies that survive a fault. After a fork failure, each bag still needed for the goal has its forklift, repair eligibility and hoist connection listed together. |
+| Full-state prompt | Current facts, physical entities and relationships, chassis and equipment, service areas, coordinates, eligibility rules, and the plan before the observation. The model can derive candidates and surviving assignments from these records. |
 
-Both start from private copies of the same Relate file. The model uses the station’s `read_dispatch_graph` and `propose_dag` tools to choose actions and dependencies. It can nominate an actor or delegate assignment to Z3. The goal, action contracts, model settings, validator feedback and four-draft budget are identical. Both inputs use the station’s plan writer. A headless benchmark executor applies the accepted actions in dependency order, checking stored guards and predecessors at each step. A separate graph read checks the final cargo, signatures and signal. Grid travel and animation run in the interactive station. [Station LLM loop](../moonmail/mail_agent.py) · [Validator](../moonmail/mail_planning.py) · [Benchmark executor](../moonmail/bench_cases.py)
+Both start from private copies of the same Relate file. The model uses the station’s `read_dispatch_graph` and `propose_dag` tools to choose actions and dependencies. It can nominate an actor or delegate assignment to Z3. Both inputs use the same goal, action contracts, model settings, validator and four-proposal limit. After a rejection, each planner receives the reason its own proposal failed. Both inputs use the station’s plan writer. A headless benchmark executor applies the accepted actions in dependency order, checking stored guards and predecessors at each step. A separate graph read checks the final cargo, signatures and signal. Grid travel and animation run in the interactive station. [Station LLM loop](../moonmail/mail_agent.py) · [Validator](../moonmail/mail_planning.py) · [Benchmark executor](../moonmail/bench_cases.py)
 
 ## What do the cases test?
 
@@ -21,7 +21,7 @@ Both start from private copies of the same Relate file. The model uses the stati
 | A broken carriage | Repair it with a compatible driver, use a connected hoist or hold if neither route works. |
 | A fault partway through three or six orders | Preserve completed and unaffected work. Vary which bags share Jack’s carriage and whether Patch’s tool can repair it. |
 
-A **correct first draft** reaches the requested goal or correctly holds an infeasible dispatch before receiving feedback. **Final success** allows up to four proposals. An exhausted budget, execution failure or provider error counts as a failed trial.
+A **correct first draft** reaches the requested goal or correctly holds an infeasible dispatch before receiving feedback. **Final success** allows up to four proposals. An exhausted budget, execution failure or provider error counts as a failed trial. With graph-selected context, the model submitted four rejected proposals on three feasible six-bag dispatches. Both inputs correctly held all 14 trains that could not depart. [Delivery and hold outcomes](results/README.md#deliveries-and-holds)
 
 Token totals count all reported input and output tokens. **Time in model calls** adds the elapsed time for the initial read request and every proposal request that returned a response, including corrections. We compare the median of those per-trial totals. The benchmark logs local validation time separately. [Per-trial timings and token counts](results/scores.csv)
 
@@ -29,21 +29,22 @@ The recorded benchmark uses one deployment and 68 trials per input. We collected
 
 ## Inspect a decision without an API key
 
-In the six-bag repair, Jack’s broken carriage blocks three loads. Fern’s carriage still works, and Bag 74 is ready for Fern to load. In trial 4 the baseline made Fern wait for Jack’s repair in every draft. Moonmail kept Fern’s assignment independent and released the train on its second draft. The paired trace shows the proposed prerequisites, the validator’s replies and the final signal. [Read trial 4](results/midrun-6-shared-driver/README.md#trial-4)
+In the six-bag repair, Jack’s broken carriage blocks three loads. Bag 74 has already crossed the hatch and Fern can load it immediately. In trial 1, the full-state planner asked for another crossing. Moonmail kept Fern ready, corrected a separate departure dependency and released the train on its second proposal. The full-state planner released it on its third. Follow the **Bag 74 load waits for** row to see each draft. [Read the paired decisions](results/midrun-6-shared-driver/README.md#trial-1)
 
 ```bash
-uv run --locked -m moonmail bench inspect midrun-6-shared-driver --trial 4
+uv run --locked -m moonmail bench inspect midrun-6-shared-driver --trial 1
 uv run --locked -m moonmail bench inspect midrun-6-shared-driver --why
+uv run --locked -m moonmail bench inspect midrun-6-shared-driver --mode relate --trial 1 --input
 ```
 
-The first command compares the two planners. The second executes the fault-impact and equipment queries on the saved database. Add `--mode relate --trial 4 --attempt 2 --input` to see the messages, graph data and tool schema for that proposal. Provider reasoning items retain their IDs. Running `bench inspect` on its own prints the full report. Each case also links to its decision-time database and the compressed final Relate file for every trial.
+The first command compares the drafts. The second runs the fault-impact and equipment queries against the saved database. The third prints the first proposal’s recorded messages, graph input and tool schema. Look for `loading_equipment_by_required_cargo`, or expand **Loading routes supplied to the graph-informed planner** on the case page. Running `bench inspect` on its own prints the full report.
 
-For the published mid-delivery trials, read `decision.rl` for completed work up to the fault and the trial JSON’s ordered `execution` list for what followed. Those archived runs restarted the `Action.finished` counter at the checkpoint. Comparing those numbers across the fault can reverse the apparent order of a prerequisite and its successor. Fresh runs continue the counter from the last completed action. The scores use validator verdicts and final graph state.
+Each case links to its starting database, the ordered execution in the trial JSON, and a compressed final Relate database. The `finished` property on a completed action orders work across the checkpoint. A verified hold leaves the signal red and the recorded cargo in place.
 
 With Docker, build once with `docker compose build station`. The image includes the recorded evidence.
 
 ```bash
-docker compose run --rm station /app/.venv/bin/python -m moonmail bench inspect midrun-6-shared-driver --trial 4
+docker compose run --rm station /app/.venv/bin/python -m moonmail bench inspect midrun-6-shared-driver --trial 1
 ```
 
 ## Reproduce the benchmark

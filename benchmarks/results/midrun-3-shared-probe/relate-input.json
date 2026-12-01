@@ -353,5 +353,15 @@
       "address": "Westmere",
       "waybill": "unsigned"
     }
+  },
+  "loading_equipment_by_required_cargo": {
+    "47/cargo": {
+      "47/load": "Candidate equipment operators: Jack. forks is offline. This route requires online. 47/repair establishes forks=online. Eligible robots: none. Patch carries Inspection probe for Test socket. The carriage needs Hex collar.",
+      "47/hoist": "Candidate equipment operators: Skim. 47/lift is connected. This route requires connected."
+    },
+    "52/cargo": {
+      "52/load": "Candidate equipment operators: Jack. forks is offline. This route requires online. 47/repair establishes forks=online. Eligible robots: none. Patch carries Inspection probe for Test socket. The carriage needs Hex collar.",
+      "52/hoist": "Candidate equipment operators: none. 52/lift is disconnected. This route requires connected. No registered action establishes 52/lift=connected."
+    }
   }
 }
