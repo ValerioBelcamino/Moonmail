@@ -6,6 +6,7 @@ import { dispatchDrawing } from "./dispatchDrawing";
 import { drawEmbodiment } from "./embodiment";
 import { readFleet, resizeBays, setFleet } from "./fleetControls";
 import { stationWalkthrough } from "./walkthrough";
+import { playbackTimeline } from "./timeline";
 import type { Episode, DepotEvent, Frame } from "./types";
 const el = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
@@ -15,10 +16,16 @@ const put = (id: string, s: string) => {
 const project = el<HTMLDialogElement>("projector"),
   sources = el<HTMLDialogElement>("sources"),
   slider = el<HTMLInputElement>("time");
-const recovery = el<HTMLFieldSetElement>("recovery");
-const toolButtons = recovery.querySelectorAll<HTMLButtonElement>("button");
 let recoveryTick: number | undefined;
 const guide = stationWalkthrough();
+const timeline = playbackTimeline(slider, (recording) => {
+  touring = false;
+  guide.finish();
+  void openReplay("reel", recording, "fault", true);
+}, () => {
+  touring = false;
+  void openReplay("reel", asset, "fault");
+});
 const replaySite = import.meta.env.MODE === "replay";
 let stage: Depot | FloorPlan;
 try {
@@ -106,19 +113,8 @@ function header() {
 }
 function bookmark() {
   if (!ep) return;
-  slider.max = String(ep.frames.length - 1);
-  const pin = el("pins");
-  pin.replaceChildren();
-  const breakdownPin = el("breakdown-pin");
-  breakdownPin.hidden = streaming || recoveryTick === undefined;
-  if (recoveryTick !== undefined)
-    breakdownPin.style.left = (100 * recoveryTick / (ep.frames.length - 1)) + "%";
-  if (streaming) return;
-  for (const e of beats(ep).filter(review)) {
-    const p = document.createElement("i");
-    p.style.left = (100 * e.tick) / (ep.frames.length - 1) + "%";
-    pin.append(p);
-  }
+  timeline.configure(ep.frames.length - 1, streaming ? [] : beats(ep).filter(review).map(e => e.tick),
+    asset, streaming ? undefined : recoveryTick);
 }
 function deliveryObstacle(data: Episode, event: DepotEvent, frame: Frame) {
   const facts = event.proof?.state;
@@ -368,7 +364,8 @@ function explain(e: DepotEvent, event: DepotEvent) {
       reason = obstacle.reason;
     }
     if (kind === "fork fault" && recoveryTick !== undefined && signing) {
-      reason = "Skim can use the station hoist in both recordings. With the hex driver, Patch can also repair Jack’s forklift. Choose a tool to see which plan the dispatcher accepts.";
+      title = "Jack’s forklift can’t lift the bag.";
+      reason = "Skim can use the station hoist in both recordings. With the hex driver, Patch can also repair Jack. Choose a recovery on the timeline to see the revised plan.";
       detail = "Loading is blocked. Departure waits. " + signing.actor + " can still sign with the scanner (" + signing.uid + ").";
     }
   } else if (kind === "observation" && event.observation) {
@@ -574,8 +571,7 @@ function spotlight(event: DepotEvent, progress: number) {
 function seek(n: number) {
   if (!ep?.frames.length) return;
   t = Math.min(Math.max(n, 0), ep.frames.length - 1);
-  recovery.hidden = streaming || recoveryTick === undefined || t < recoveryTick;
-  slider.value = String(t);
+  timeline.update(t);
   put("tick", "Step " + Math.floor(t));
   const history = ep.events.filter((e) => e.tick <= t);
   const current = history.filter(visible).at(-1);
@@ -614,8 +610,6 @@ function install(data: Episode, file: string) {
   recoveryTick = file === "post" || file === "post-probe"
     ? data.events.find(event => event.kind === "fork fault")?.tick
     : undefined;
-  for (const button of toolButtons)
-    button.setAttribute("aria-pressed", String(button.value === file));
   key = "";
   cue = undefined;
   t = 0;
@@ -720,6 +714,7 @@ async function openReplay(source: "reel" | "run", id: string, at: string | null 
   try {
     let data = source === "reel" && id === asset ? ep : undefined;
     if (!data) {
+      if (autoplay && at === "fault") put("status", "Opening the recovery recording…");
       const base = source === "run" ? "/api/episodes/" : "/api/recordings/";
       const url = replaySite ? "./episodes/" + encodeURIComponent(id) + ".json" : base + encodeURIComponent(id);
       const response = await fetch(url, { signal: token.signal, cache: "no-cache" });
@@ -732,6 +727,7 @@ async function openReplay(source: "reel" | "run", id: string, at: string | null 
     const show = () => {
       if (token !== active) return;
       if (ep !== data) install(data, source === "reel" ? id : "");
+      put("status", "");
       hold = 0;
       lastStop = -1;
       if (autoplay && bodyView) graphView(false);
@@ -754,17 +750,6 @@ async function openReplay(source: "reel" | "run", id: string, at: string | null 
     }
   }
 }
-for (const button of toolButtons) {
-  button.onclick = () => {
-    touring = false;
-    guide.finish();
-    void openReplay("reel", button.value, "fault", true);
-  };
-}
-el("breakdown-pin").onclick = () => {
-  touring = false;
-  void openReplay("reel", asset, "fault");
-};
 type Packet =
   | ({ type: "init" } & Episode)
   | { type: "thinking"; tick: number }
@@ -779,7 +764,6 @@ async function live() {
     setup = el<HTMLSelectElement>("station").value;
   project.close();
   streaming = true;
-  recovery.hidden = true;
   bookmark();
   header();
   put("status", "Opening a new Relate store…");
@@ -912,12 +896,20 @@ el("next").onclick = () => {
   );
   play(false);
 };
-slider.oninput = () => {
+function scrub(position: number) {
   play(false);
   hold = 0;
   lastStop = -1;
-  seek(Number(slider.value));
+  seek(position);
   play(false);
+}
+slider.oninput = () => scrub(Number(slider.value));
+slider.onkeydown = (event) => {
+  const steps: Record<string, number> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
+  if (event.key in steps) {
+    event.preventDefault();
+    scrub(Math.floor(t) + steps[event.key]);
+  }
 };
 function fillTable(table: HTMLTableElement, records: Record<string, unknown>[]) {
   table.replaceChildren();

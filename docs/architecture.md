@@ -127,7 +127,7 @@ The LLM chooses the continuation and the validator checks it. An invalid proposa
 
 ## A decision you can reproduce
 
-**Change only the mechanic’s tool. Does the recovery change, and does independent work keep its assignment?** The two one-order recordings use the same four robots, layout seed, delivery goal and fork failure. In both, Bag 47 needs to reach Coach B and its waybill needs a signature. Wick can reach the shelf, Skim fits the hatch and the orchestrator nominates Jack to load and sign. At the breakdown, choose Patch’s tool to replay either continuation. [Compare the two recoveries](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=fault) · [Initial facts](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=0) · [Model input](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=read)
+**Change only the mechanic’s tool. Does the recovery change, and does independent work keep its assignment?** The two one-order recordings use the same four robots, layout seed, delivery goal and fork failure. In both, Bag 47 needs to reach Coach B and its waybill needs a signature. Wick can reach the shelf, Skim fits the hatch and the orchestrator nominates Jack to load and sign. The timeline splits at the breakdown. Choose **Repair forklift** or **Use station hoist** to compare the two recorded plans. [Compare the two recoveries](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=fault) · [Initial facts](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=0) · [Model input](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=read)
 
 | Simulation tick | Graph or tool event |
 | --- | --- |

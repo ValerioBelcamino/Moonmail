@@ -12,6 +12,17 @@ before(async () => {
 });
 after(() => vite.close());
 
+test("the playhead stays on the shared track until the fault, then follows the chosen recovery", async () => {
+  const { trackHeight } = await vite.ssrLoadModule("/src/timeline.ts");
+  const fork = 40;
+  for (const lane of [25, 75]) {
+    assert.equal(trackHeight(0, fork, lane), 50);
+    assert.equal(trackHeight(fork, fork, lane), 50);
+    assert.equal(trackHeight(46, fork, lane), (50 + lane) / 2);
+    assert.equal(trackHeight(100, fork, lane), lane);
+  }
+});
+
 test("a mechanic can drive in a custom fleet with no forklift", async () => {
   const { StationDrive } = await vite.ssrLoadModule("/src/drive.ts");
   const drive = new StationDrive({

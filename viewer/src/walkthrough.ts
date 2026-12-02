@@ -29,7 +29,7 @@ const steps: Step[] = [
     title: "Follow one decision",
     side: "above",
     instruction:
-      "Click Next event to advance the map and graph together. The timeline lets you revisit any step.",
+      "Click Next event to advance the map and graph together. In the forklift replay, select either path on the timeline to compare recoveries.",
   },
   {
     target: "proof",
