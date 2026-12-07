@@ -15,7 +15,7 @@ The first launch downloads dependencies. Both launchers serve the built frontend
 
 [Replay a forklift failure in your browser](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=fault) or [open it on a running local station](http://127.0.0.1:8041/?reel=post&at=fault). The timeline splits where Jack’s forklift fails, at step 26. Select **Repair forklift** to watch Patch use the hex driver. Select **Use station hoist** to see why the validator rejects a repair with the inspection probe and how Skim loads the bag instead. Either button replays its recording from the fault, even after the train leaves. Select **Forklift failure** to pause at the split. The map and graph follow the selected recording. Playback makes no LLM calls.
 
-1. **Quick guide** points to the controls one at a time. Click the highlighted button to use it. **Skip guide** or Escape dismisses the hints, and **Quick guide** restarts them at your current step. **Play** follows a recorded dispatch. **Next event** advances one decision and the timeline lets you revisit any step.
+1. **Play** follows the selected recording. **Next event** advances the map and graph to the next event. On the local station, **Quick guide** highlights each control as you use it.
 2. **Robot bodies** shows a selected robot’s chassis, skills and equipment. Select Jack and compare the carriage before and after the collar slip. **Dispatch graph** returns to the plan.
 3. **Query graph** pauses the viewer. Choose a question and expand **Show Cypher and parameters**. World facts and action status come from the last graph commit at or before the playhead. **Eligible robots and missing preconditions** shows the most recent planning read. After Jack’s forks fail, compare the **equipment** column in the two recordings. It shows which tool fits the carriage and who can use the station hoist. The same view is available in a live run while the dispatcher continues working.
 4. **Write Cypher on the completed run** accepts your own read-only `MATCH … RETURN` query. Its example binds `$tick` to the playhead. The file includes the full execution history, so use a tick predicate when asking historical questions.
@@ -23,7 +23,7 @@ The first launch downloads dependencies. Both launchers serve the built frontend
 
 ## Run a different fleet
 
-Open **Run options → Recordings** to replay any of the three saved LLM runs from the beginning. **Run options → New run** opens the fleet and planner settings for a new database and simulation. **Local planner** computes a deterministic proposal. **LLM orchestrator** uses your own deployment. Both use the same Relate state, validator and executor.
+On the local station, open **Run options → Recordings** to replay any of the three saved LLM runs from the beginning. **Run options → New run** opens the fleet and planner settings for a new database and simulation. **Local planner** computes a deterministic proposal. **LLM orchestrator** uses your own deployment. Both use the same Relate state, validator and executor.
 
 When a live run finishes, bookmark its `?run=…` address. Opening it again on the same station replays that dispatch and lets you query its saved graph without a model key. Docker keeps these runs in the `dispatches` volume.
 

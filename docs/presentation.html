@@ -555,17 +555,17 @@
       <div class="content">
         <div class="recovery-comparison">
           <div class="recovery-row">
-            <div><h3>Hex driver</h3><p>Fits the broken collar.</p></div>
+            <div><h3>Repair forklift</h3><p>Patch’s hex driver fits the collar.</p></div>
             <div><p class="steps">Patch repairs <span class="step-arrow">→</span> Jack loads</p><p>The first revised proposal passes validation.</p></div>
           </div>
           <div class="recovery-row">
-            <div><h3>Inspection probe</h3><p>Fits a test socket.</p></div>
-            <div><p class="steps">Skim uses the station lift</p><p>The validator rejects the repair. The LLM proposes the lift and the revised plan passes.</p></div>
+            <div><h3>Use station hoist</h3><p>Patch’s inspection probe fits a test socket.</p></div>
+            <div><p class="steps">Skim loads the bag</p><p>The validator rejects the repair. The LLM proposes the hoist and the revised plan passes.</p></div>
           </div>
         </div>
         <p class="note">In both runs the train leaves. Four actions carry over, including Jack’s signing job (<code>1/manifest</code>).</p>
       </div>
-      <footer class="folio"><a href="https://github.com/ValerioBelcamino/Moonmail/blob/main/docs/architecture.md#a-decision-you-can-reproduce">Compare the recordings and query the shared action IDs</a><span class="page"></span></footer>
+      <footer class="folio"><span><a href="https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&amp;at=fault">Play both paths from step 26</a> · <a href="https://github.com/ValerioBelcamino/Moonmail/blob/main/docs/architecture.md#a-decision-you-can-reproduce">Query the retained assignments</a></span><span class="page"></span></footer>
     </section>
 
     <section class="slide deck night" aria-labelledby="extension">
@@ -676,7 +676,7 @@
             <tr><th scope="row">Median time in model calls per trial</th><td>10.09 s</td><td class="choice">8.13 s</td></tr>
           </tbody>
         </table>
-        <p class="explain">Across 68 trials per input, the graph-selected prompt used 52.7% fewer tokens. Median time in model calls was 19.4% lower, including retries. Timing varies with service load.</p>
+        <p class="explain">Graph-selected context produced 17 more correct first drafts. Median time in model calls was 19.4% lower, including retries. Timing varies with service load.</p>
       </div>
       <footer class="folio"><a href="https://github.com/ValerioBelcamino/Moonmail/blob/main/benchmarks/results/README.md">Benchmark results and recorded decisions</a><span class="page"></span></footer>
     </section>
@@ -988,7 +988,7 @@
         [
           "Execute and revise",
           "The changed graph gives the LLM a new route",
-          "Skim can use the station lift. The accepted revision keeps the surviving actions and the executor can release the train.",
+          "Skim can use the station hoist. Jack keeps the signing job. Once the bag is aboard and its slip is signed, the train can leave.",
         ],
       ];
       const params = new URLSearchParams(location.search);
