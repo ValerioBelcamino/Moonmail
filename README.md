@@ -4,9 +4,9 @@ A fleet of robots must load each mailbag onto the right coach and sign its deliv
 
 **Moonmail stores the fleet, depot and current plan in Relate, Neo4j’s embedded graph database.** A language model reads the graph to find eligible robots and proposes jobs and their order. A validator checks the plan before the robots move. After a fault, the model can change the blocked jobs and keep the assignments that still work.
 
-[Replay a forklift failure](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=fault) · [Watch the film · 1 min 59 s](moonmail-demo.mp4) · [Run the station](#run-it) · [Architecture slides (PDF)](docs/presentation.pdf) · [Repository guide](#repository-guide)
+[Watch the film · 1 min 59 s](moonmail-demo.mp4) · [Run the station](#run-it) · [Architecture slides (PDF)](docs/presentation.pdf) · [Repository guide](#repository-guide)
 
-The browser replay opens when Jack’s forklift fails. On the timeline, choose **Repair forklift** to see Patch use the hex driver, or **Use station hoist** to see what the dispatcher does when Patch has an inspection probe. You can play either path again from the same fault. **Query graph** shows the evidence for the selected recording. Both work without an account or model key.
+Start the local station, then open the recording at Jack’s forklift failure. On the timeline, choose **Repair forklift** to see Patch use the hex driver, or **Use station hoist** to see what the dispatcher does when Patch has an inspection probe. You can play either path again from the same fault. **Query graph** shows the evidence for the selected recording. The recordings and graph queries work without a model key. [Local replay guide](docs/running.md#replay-a-model-decision)
 
 Across 68 paired trials, the same model produced **50 correct first proposals with graph-selected context and 33 with the full-state prompt**. Both reached the correct outcome in 65 of 68 trials within four proposals. Graph-selected context used **52.7% fewer tokens**. Median time in model calls, including retries, was **8.13 seconds versus 10.09 seconds**. [Planning benchmark and recorded decisions](benchmarks/results/README.md)
 

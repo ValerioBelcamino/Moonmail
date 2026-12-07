@@ -2,7 +2,9 @@
 
 Before the train can leave, Bag 47 must reach Coach B and a robot must sign the delivery slip. The orchestrator needs to find a robot for each job. If the fork carriage breaks, it also needs to know which jobs can still run. Moonmail keeps robot capabilities, live facts and action dependencies in one embedded Relate file per execution. Each accepted plan revision links to the actions it uses, so a later revision can reuse the surviving work. [Film](../moonmail-demo.mp4) · [Run the station](../README.md#run-it)
 
-The picker’s arm reaches 125 cm. The shelf is 110 cm high. The courier can fit through the hatch while carrying the bag. These capabilities exist before any plan does. Compare them with a fact that changes during execution: at step 22, the bag’s holder becomes the courier. Those two kinds of information let the orchestrator answer both “who could do this?” and “who can do it now?” [Picker assignment](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=4) · [Recorded handoff](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=22)
+The replay links below open at the indicated step once the local station is running.
+
+The picker’s arm reaches 125 cm. The shelf is 110 cm high. The courier can fit through the hatch while carrying the bag. These capabilities exist before any plan does. Compare them with a fact that changes during execution: at step 22, the bag’s holder becomes the courier. Those two kinds of information let the orchestrator answer both “who could do this?” and “who can do it now?” [Picker assignment](http://127.0.0.1:8041/?reel=post&at=4) · [Recorded handoff](http://127.0.0.1:8041/?reel=post&at=22)
 
 ## How the two planners use the graph
 
@@ -85,14 +87,14 @@ WHERE r.id IN ['Jack','Patch']
 RETURN r.id AS robot, b.id AS body, s.id AS skill ORDER BY robot
 ```
 
-The loading query checks Jack’s location, the skill accepted by the tray and the height of the destination. Jack reaches 85 cm and the coach sill is 75 cm. For signing, a separate query follows the skill accepted by the desk. That distinction matters when the orchestrator proposes its six actions. Only Jack can load with the forklift. At the start, either Jack or Patch can sign. Jack happens to be the signer in this recording. [Eligibility queries](../moonmail/mail_store.py) · [Read at tick 1](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=read)
+The loading query checks Jack’s location, the skill accepted by the tray and the height of the destination. Jack reaches 85 cm and the coach sill is 75 cm. For signing, a separate query follows the skill accepted by the desk. That distinction matters when the orchestrator proposes its six actions. Only Jack can load with the forklift. At the start, either Jack or Patch can sign. Jack happens to be the signer in this recording. [Eligibility queries](../moonmail/mail_store.py) · [Read at tick 1](http://127.0.0.1:8041/?reel=post&at=read)
 
 | Job | Eligible in the first graph read | Actor in the model’s proposal |
 | --- | --- | --- |
 | Load Coach B with the forklift | Jack | Jack |
 | Sign Waybill 47 | Jack, Patch | Jack |
 
-The model returns six actions and their predecessor lists. Its proposed release depends on **both** loading and signing. The validator checks the proposal before the service stores revision 1. To start loading, the executor needs the addressed cargo on the platform and the carriage online. [Recorded proposal](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=proposal) · [Action preconditions](../moonmail/mail_planning.py)
+The model returns six actions and their predecessor lists. Its proposed release depends on **both** loading and signing. The validator checks the proposal before the service stores revision 1. To start loading, the executor needs the addressed cargo on the platform and the carriage online. [Recorded proposal](http://127.0.0.1:8041/?reel=post&at=proposal) · [Action preconditions](../moonmail/mail_planning.py)
 
 With Patch’s hex driver installed, changing the carriage in the graph gives three different validated plans in the local planner. [Capability and planning tests](../tests/test_mail.py)
 
@@ -102,7 +104,7 @@ With Patch’s hex driver installed, changing the carriage in the graph gives th
 | Mounted and offline | No | Patch reseats the collar, then Jack loads the coach. |
 | Detached | No | Jack drops out of the loading candidates. Skim brings the tray to the station lift. |
 
-Jack keeps his chassis type and scanning skill in all three cases. At tick 26 the executor records a carriage fault, invalidates the load and follows its dependency to the departure. Jack keeps the pending signing job. At tick 27 the orchestrator can still see which robot could load **after repair**, along with the failed condition that its next proposal must resolve. Detachment is a separate case covered by the capability tests. [Fault impact](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=fault) · [Next model input](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=reread) · [Capability tests](../tests/test_mail.py)
+Jack keeps his chassis type and scanning skill in all three cases. At tick 26 the executor records a carriage fault, invalidates the load and follows its dependency to the departure. Jack keeps the pending signing job. At tick 27 the orchestrator can still see which robot could load **after repair**, along with the failed condition that its next proposal must resolve. Detachment is a separate case covered by the capability tests. [Fault impact](http://127.0.0.1:8041/?reel=post&at=fault) · [Next model input](http://127.0.0.1:8041/?reel=post&at=reread) · [Capability tests](../tests/test_mail.py)
 
 ## What persists
 
@@ -127,7 +129,7 @@ The LLM chooses the continuation and the validator checks it. An invalid proposa
 
 ## A decision you can reproduce
 
-**Change only the mechanic’s tool. Does the recovery change, and does independent work keep its assignment?** The two one-order recordings use the same four robots, layout seed, delivery goal and fork failure. In both, Bag 47 needs to reach Coach B and its waybill needs a signature. Wick can reach the shelf, Skim fits the hatch and the orchestrator nominates Jack to load and sign. The timeline splits at the breakdown. Choose **Repair forklift** or **Use station hoist** to compare the two recorded plans. [Compare the two recoveries](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=fault) · [Initial facts](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=0) · [Model input](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=read)
+**Change only the mechanic’s tool. Does the recovery change, and does independent work keep its assignment?** The two one-order recordings use the same four robots, layout seed, delivery goal and fork failure. In both, Bag 47 needs to reach Coach B and its waybill needs a signature. Wick can reach the shelf, Skim fits the hatch and the orchestrator nominates Jack to load and sign. The timeline splits at the breakdown. Choose **Repair forklift** or **Use station hoist** to compare the two recorded plans. [Compare the two recoveries](http://127.0.0.1:8041/?reel=post&at=fault) · [Initial facts](http://127.0.0.1:8041/?reel=post&at=0) · [Model input](http://127.0.0.1:8041/?reel=post&at=read)
 
 | Simulation tick | Graph or tool event |
 | --- | --- |
@@ -140,7 +142,7 @@ The LLM chooses the continuation and the validator checks it. An invalid proposa
 
 ![Three stages of the driver run showing explicit action identities and the two affected nodes.](dispatch-trace.svg)
 
-The station hoist reaches Coach B in both recordings. With the hex driver, Patch can also repair the carriage. The dispatcher takes that route and Jack loads the coach. The probe fits a test socket, so the validator rejects the proposed repair and the LLM routes Skim’s tray through the station lift. Open **Query graph** on the rejected draft to see the tool context, the proposal and the failed check. [Rejected draft](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post-probe&at=rejected) · [Corrected proposal](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post-probe&at=retry)
+The station hoist reaches Coach B in both recordings. With the hex driver, Patch can also repair the carriage. The dispatcher takes that route and Jack loads the coach. The probe fits a test socket, so the validator rejects the proposed repair and the LLM routes Skim’s tray through the station lift. Open **Query graph** on the rejected draft to see the tool context, the proposal and the failed check. [Rejected draft](http://127.0.0.1:8041/?reel=post-probe&at=rejected) · [Corrected proposal](http://127.0.0.1:8041/?reel=post-probe&at=retry)
 
 To check what survives, open either recording and select **Query graph → Write Cypher on the completed run**. The query returns four original actions and their assigned robots. The pickup, handoff and crossing were already complete when the fork failed. The row `1/manifest → Jack` identifies the signing action that was still pending. Both revisions in that file point to the same node. [Driver database](../viewer/public/episodes/post.rl) · [Probe database](../viewer/public/episodes/post-probe.rl)
 

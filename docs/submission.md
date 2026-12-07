@@ -16,19 +16,21 @@ Across 20 checkpoints and 68 trials per input, the same LLM produced **50 correc
 
 ## Try it
 
-Open the public replay at Jack’s breakdown. Select **Repair forklift** or **Use station hoist** on the timeline. Both paths replay from the same fault. The graph shows why the driver enables a repair, why the probe leads to the station hoist, and why Jack keeps the signing job. **Query graph** runs Cypher in your browser. [Replay a forklift failure](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=fault)
+From the downloaded project, run `docker compose up --build` or `uv run --locked -m moonmail`. Open the dashboard at `http://127.0.0.1:8041/`. It includes three recorded LLM runs and a local planner, all usable without an API key. [Local setup and replay guide](https://github.com/ValerioBelcamino/Moonmail/blob/main/docs/running.md)
 
-From the downloaded project, `docker compose up --build` or `uv run --locked -m moonmail` starts the station at `http://127.0.0.1:8041/`. It includes three recorded LLM runs. In **Run options → New run → Custom fleet**, choose the orders and robots and run the local planner without a key. For fresh LLM proposals, copy `.env.example` to `.env.local` and enter your own Azure OpenAI endpoint, key and deployment name. The benchmark used `gpt-6-luna`. Each experiment saves its own queryable Relate file. [Setup and model configuration](https://github.com/ValerioBelcamino/Moonmail/blob/main/docs/running.md#connect-your-own-llm) · [Bundled graph files](https://github.com/ValerioBelcamino/Moonmail/tree/main/viewer/public/episodes)
+To compare the two recoveries, open `http://127.0.0.1:8041/?reel=post&at=fault` while the station is running. Select **Repair forklift** or **Use station hoist** on the timeline. Both paths replay from the same fault. **Query graph** shows why the driver enables a repair, why the probe leads to the hoist, and why Jack keeps the signing job.
+
+In **Run options → New run → Custom fleet**, choose the orders and robots and run the local planner without a key. For fresh LLM proposals, copy `.env.example` to `.env.local` and enter your own Azure OpenAI endpoint, key and deployment name. The benchmark used `gpt-6-luna`. Each experiment saves its own queryable Relate file. [Setup and model configuration](https://github.com/ValerioBelcamino/Moonmail/blob/main/docs/running.md#connect-your-own-llm) · [Bundled graph files](https://github.com/ValerioBelcamino/Moonmail/tree/main/viewer/public/episodes)
 
 ## What we built with
 
-Relate’s embedded Python API, Cypher traversals and transactions power plan storage, readiness and fault impact. The public replay runs Cypher in the browser with Relate WebAssembly. The dispatcher used Azure OpenAI’s Responses API to generate the bundled proposals. Z3 checks robot assignments alongside the validator’s checks on action dependencies and preconditions. FastAPI and Three.js serve the interactive simulation. Blender, Skia and FFmpeg made the film from recorded motion and graph events. Google Gemini TTS provided the narration and ImageGen provided the backdrop. We used Codex to help implement, test and document Moonmail. We composed the film’s background music.
+Relate’s embedded Python API, Cypher traversals and transactions power plan storage, readiness and fault impact. The local dashboard queries the selected Relate file through FastAPI. The dispatcher used Azure OpenAI’s Responses API to generate the bundled proposals. Z3 checks robot assignments alongside the validator’s checks on action dependencies and preconditions. FastAPI and Three.js serve the interactive simulation. Blender, Skia and FFmpeg made the film from recorded motion and graph events. Google Gemini TTS provided the narration and ImageGen provided the backdrop. We used Codex to help implement, test and document Moonmail. We composed the film’s background music.
 
 We built the railway delivery scenario, embodiment and action graphs, recorded dispatches and film for this entry.
 
 ## Enter on Devpost
 
-The title, pitch and project story above are ready for the entry. The deadline is **Friday, December 11, 2026 at 6:00 p.m. Pacific**, which is **Saturday, December 12 at 03:00 in Rome**. The official rules accept a short video or a working demo. The contest checklist specifically asks for a one-to-two-minute video. Supply both the film and the replay to cover both descriptions. [Contest checklist](https://relate.devpost.com/) · [Official rules, sections 3–4](https://relate.devpost.com/rules)
+The title, pitch and project story above are ready for the entry. The deadline is **Friday, December 11, 2026 at 6:00 p.m. Pacific**, which is **Saturday, December 12 at 03:00 in Rome**. The official rules accept a short video or a working demo. The contest checklist specifically asks for a one-to-two-minute video. Submit the film as the demo and use the repository README for local setup. [Contest checklist](https://relate.devpost.com/) · [Official rules, sections 3–4](https://relate.devpost.com/rules)
 
 | Devpost field | What to enter |
 | --- | --- |
@@ -36,13 +38,12 @@ The title, pitch and project story above are ready for the entry. The deadline i
 | Project story | Use **What it does**, **What to look for**, **Try it** and **What we built with** above. Keep the tool and AI credits with the story. |
 | Built with | Relate by Neo4j, Cypher, Python, Z3, Azure OpenAI, WebAssembly, FastAPI, TypeScript, Three.js |
 | Code repository | [Public Moonmail repository](https://github.com/ValerioBelcamino/Moonmail) |
-| Try it out | [Interactive replay at the forklift failure](https://moonmail-dispatch.fusion-ai-la-0100.chatgpt.site/?reel=post&at=fault) |
 | Video demo | Upload `moonmail-demo.mp4` to YouTube as **Unlisted** or **Public** with embedding enabled. Add the English caption file. Paste the resulting watch URL into the hackathon submission’s video field. [Download the film](https://raw.githubusercontent.com/ValerioBelcamino/Moonmail/main/moonmail-demo.mp4) · [Download captions](https://raw.githubusercontent.com/ValerioBelcamino/Moonmail/main/docs/moonmail.en.srt) · [Devpost video instructions](https://help.devpost.com/article/85-uploading-a-demo-video) |
-| Supporting material | Link the architecture PDF and benchmark in the story. Slide 12 opens the replay. The case pages include the prompts, validator replies and saved graphs. [Slides](https://github.com/ValerioBelcamino/Moonmail/blob/main/docs/presentation.pdf) · [Benchmark](https://github.com/ValerioBelcamino/Moonmail/blob/main/benchmarks/results/README.md) |
+| Supporting material | Link the architecture PDF and benchmark in the story. Slide 12 links to the local replay instructions. The case pages include the prompts, validator replies and saved graphs. [Slides](https://github.com/ValerioBelcamino/Moonmail/blob/main/docs/presentation.pdf) · [Benchmark](https://github.com/ValerioBelcamino/Moonmail/blob/main/benchmarks/results/README.md) |
 
 ### Before pressing Submit
 
 1. In GitHub, open **About ⚙ → Topics**, enter `relate` and save. Keep the repository public and tagged through the winner announcement. The organizers also recommend the optional topic `relate-neo4j-hackathon`. [Contest checklist](https://relate.devpost.com/)
 2. Register for the hackathon, open the Moonmail entry and confirm the team list. Check the originality and credits statement against the work actually submitted. Disclose any earlier code or libraries reused for this entry and confirm permission for the film assets and music. [Official rules, sections 2–4](https://relate.devpost.com/rules)
-3. In a signed-out browser, play the embedded film with sound and captions. Open **Try it out**, choose **Use station hoist**, and open **Query graph** on the rejected repair. Check that the PDF link opens from the entry preview.
+3. In a signed-out browser, play the embedded film with sound and captions. Check that the PDF link opens from the entry preview.
 4. Choose **Submit project** on the hackathon entry. In **My projects**, confirm Moonmail shows **Submitted** for the Relate hackathon. [Devpost submission instructions](https://help.devpost.com/article/122-how-to-enter-a-submission)
