@@ -1,6 +1,8 @@
-# Rebuilding the competition film
+# Rebuilding the Moonmail film
 
-The film follows one delivery through a fork failure, a repair and departure. Its final shot follows the same coach into a three-order depot. The graph facts and robot movements come from the two recorded executions. The 119.4-second master fits the competition’s two-minute limit. [Official rules, section 4](https://relate.devpost.com/rules)
+The film follows one delivery through a fork failure, a repair and departure. Its final shot follows the same coach into a three-order depot. The graph facts and robot movements come from the two recorded executions.
+
+We used Blender, Skia and FFmpeg to make the film, Google Gemini TTS for the narration and ImageGen for the backdrop. We composed the background music.
 
 ## Prepare the set
 
@@ -42,4 +44,4 @@ For a still, append a comma-separated list of frame numbers to the Blender comma
 
 The first 35 seconds introduce the goal, the map and the two robot bodies. The next lines distinguish a required assignment from a choice the model is free to make. During the delivery, a smooth mapping from film seconds to recorded ticks drives the 3D actors, custody link, fault and repair. The camera follows its own continuous path through the depot. The fork collar supplies the screen position for the drawn sparks, smoke and tool callouts. The coach, parcel and station crew continue from the last delivery pose into the three-order depot. [Camera and physical anchors](studio.py) · [Graph animation](titles.py)
 
-After the final graph, the last depot frame dissolves into a silent Moonmail / Built with Relate title card. The MP4 includes twelve chapters and forty English subtitle cues. The local player uses the same captions in WebVTT format. The master verifies the native 60 fps inputs, exported frame count, duration and competition limit. [Edit and caption timing](cuts.json) · [Master assembly](master.py) · [Original score](score.py)
+After the final graph, the last depot frame dissolves into a silent Moonmail / Built with Relate title card. The 119.4-second MP4 includes twelve chapters and forty English subtitle cues. The local player uses the same captions in WebVTT format. The master verifies the native 60 fps inputs, exported frame count and duration. [Edit and caption timing](cuts.json) · [Master assembly](master.py) · [Original score](score.py)

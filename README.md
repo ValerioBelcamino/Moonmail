@@ -92,4 +92,4 @@ From a clone or the extracted project ZIP, run either command. [Download ZIP](ht
 | Inspect a decision in the database | [Worked example and Cypher](docs/architecture.md) · [Three recorded Relate files](viewer/public/episodes/) |
 | Compare the same LLM with two ways of reading the world | [Paired decisions and scores](benchmarks/results/README.md) · [Benchmark design and reproduction](benchmarks/README.md) |
 | Follow the implementation | [Dispatch loop](moonmail/episode.py) · [LLM tools](moonmail/mail_agent.py) · [Validator](moonmail/mail_planning.py) · [Relate queries](moonmail/mail_store.py) · [Viewer](viewer/src/) |
-| Review the competition materials | [Submission brief and Devpost checklist](docs/submission.md) · [English captions](docs/moonmail.en.srt) · [How the film was made](tools/film_review/README.md) |
+| Explore the film | [English captions](docs/moonmail.en.srt) · [Film sources and credits](tools/film_review/README.md) |
