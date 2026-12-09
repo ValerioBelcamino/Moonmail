@@ -1,18 +1,40 @@
 # Moonmail
 
+Moonmail uses Relate to assign railway jobs to robots with the right equipment and revise the plan when a tool fails.
+
+[Watch the film · 1 min 59 s](moonmail-demo.mp4) · [Run the station](#setup-and-run) · [Architecture slides (PDF)](docs/presentation.pdf) · [Repository guide](#repository-guide)
+
+## Use case
+
 A fleet of robots must load each mailbag onto the right coach and sign its delivery slip before the train can leave. When a forklift fails, the dispatcher needs to know which jobs can continue and who can finish the delivery.
 
-**Moonmail stores the fleet, depot and current plan in Relate, Neo4j’s embedded graph database.** A language model reads the graph to find eligible robots and proposes jobs and their order. A validator checks the plan before the robots move. After a fault, the model can change the blocked jobs and keep the assignments that still work.
+## How it uses Relate
 
-[Watch the film · 1 min 59 s](moonmail-demo.mp4) · [Run the station](#run-it) · [Architecture slides (PDF)](docs/presentation.pdf) · [Repository guide](#repository-guide)
+Moonmail uses Relate in **single-file mode**. Each dispatch keeps the fleet, plan revisions and execution history in one portable database. You can reopen it after the station stops and query why an assignment changed without rerunning the model.
 
-Start the local station, then open the recording at Jack’s forklift failure. On the timeline, choose **Repair forklift** to see Patch use the hex driver, or **Use station hoist** to see what the dispatcher does when Patch has an inspection probe. You can play either path again from the same fault. **Query graph** shows the evidence for the selected recording. The recordings and graph queries work without a model key. [Local replay guide](docs/running.md#replay-a-model-decision)
+The graph connects robots to their chassis, tools and skills, and actions to their assigned robots, preconditions and dependencies. A language model reads the graph to find eligible robots and proposes jobs and their order. A validator checks the plan before the robots move. After a fault, the model can change the blocked jobs and keep the assignments that still work.
 
 Across 68 paired trials, the same model produced **50 correct first proposals with graph-selected context and 33 with the full-state prompt**. Both reached the correct outcome in 65 of 68 trials within four proposals. Graph-selected context used **52.7% fewer tokens**. Median time in model calls, including retries, was **8.13 seconds versus 10.09 seconds**. [Planning benchmark and recorded decisions](benchmarks/results/README.md)
 
-## From a goal to an executable plan
+<a name="run-it"></a>
 
-Moonmail uses Relate in **single-file mode**. Each dispatch writes `runs/<id>/episode.rl` so you can reopen its fleet, plan revisions and custody history together after the station stops. The three bundled dispatches include those same inspectable files. [Recorded Relate stores](viewer/public/episodes/) · [Open and query a recording](docs/running.md#replay-a-model-decision)
+## Setup and run
+
+From a clone or the [extracted ZIP](https://github.com/ValerioBelcamino/Moonmail/archive/refs/heads/main.zip), open the project directory and run either command.
+
+| Docker with Compose 2.24+ | Python via uv |
+| --- | --- |
+| `docker compose up --build` | `uv run --locked -m moonmail` |
+
+Open [Jack’s forklift failure on your local station](http://127.0.0.1:8041/?reel=post&at=fault). Click **Query graph** and select **Actions affected by a fault**. At step 26 the database shows that the fault invalidates loading and blocks departure. Close the query to try **Repair forklift** or **Use station hoist** on the timeline.
+
+The three recordings, graph queries and local planner work without an API key. For fresh LLM decisions, connect your own deployment. [Guided tour of the local station](http://127.0.0.1:8041/?guide=1) · [Experiments and LLM setup](docs/running.md)
+
+## Where the data lives
+
+The saved graph for the one-bag forklift repair is [viewer/public/episodes/post.rl](viewer/public/episodes/post.rl). The [hoist recovery](viewer/public/episodes/post-probe.rl) and [three-order depot](viewer/public/episodes/yard.rl) have their own stores. New runs write `runs/<id>/episode.rl` in the checkout, or `/app/runs/<id>/episode.rl` in Docker’s `dispatches` volume.
+
+## From a goal to an executable plan
 
 Moonmail’s local symbolic planner works backward from the goal through the actions that can satisfy it. The LLM reads the same action contracts and proposes its own directed acyclic graph (DAG), choosing which actions to combine and which must finish first. Both planners can replan after a fault. The LLM can also revise a rejected draft using the validator’s explanation. Z3 checks robot assignments in either mode. [How the planners use the graph](docs/architecture.md#how-the-two-planners-use-the-graph)
 
@@ -74,16 +96,6 @@ flowchart TB
     class action,body,tool,fact entity
     class robot,skill connected
 ```
-
-## Run it
-
-From a clone or the extracted project ZIP, run either command. [Download ZIP](https://github.com/ValerioBelcamino/Moonmail/archive/refs/heads/main.zip)
-
-| Docker Compose | Python via uv |
-| --- | --- |
-| `docker compose up --build` | `uv run --locked -m moonmail` |
-
-**[Open the guide on your local station](http://127.0.0.1:8041/?guide=1).** Replay three recorded LLM dispatches or run a different fleet with the keyless local planner. For fresh LLM decisions, connect your own deployment. [Experiments and LLM setup](docs/running.md)
 
 ## Repository guide
 
